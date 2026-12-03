@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jyotisha Dashboard — Parashari / Lahiri</title>
+<style>
+:root {
+  --bg: #0f1420; --panel: #171e2e; --panel2: #1e2639; --line: #2c3650;
+  --text: #e4e8f1; --muted: #8d97ad; --accent: #e8b04b; --accent2: #5fa8e8;
+  --good: #4cc38a; --bad: #e5646e; --warn: #e8a33d; --natal: #e4e8f1; --transit: #ff9f5a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+h1 { font-size: 18px; margin: 0; } h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin: 18px 0 8px; }
+h3 { font-size: 15px; margin: 0 0 10px; color: var(--accent); }
+small { color: var(--muted); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo { font-size: 28px; color: var(--accent); }
+.toggles { display: flex; gap: 16px; }
+.toggles label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); }
+select, input { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+.layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 60px); }
+.sidebar { background: var(--panel); border-right: 1px solid var(--line); padding: 4px 16px 20px; }
+.sidebar label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+button { cursor: pointer; font: inherit; }
+#calcBtn { width: 100%; padding: 10px; background: var(--accent); color: #1a1205; border: 0; border-radius: 6px; font-weight: 600; margin-top: 6px; }
+.status { font-size: 12px; color: var(--muted); min-height: 1em; }
+.status.err { color: var(--bad); }
+main { padding: 0 20px 40px; overflow-x: auto; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 16px; flex-wrap: wrap; }
+.tabs button { background: none; border: 0; color: var(--muted); padding: 10px 14px; border-bottom: 2px solid transparent; }
+.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab { display: none; } .tab.active { display: block; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; background: var(--panel2); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; background: var(--panel2); border: 1px solid var(--line); }
+.d-Exalted { color: #062b17; background: #4cc38a; border-color: #4cc38a; }
+.d-Moolatrikona { color: #062033; background: #6fc0f0; border-color: #6fc0f0; }
+.d-Own { color: #102030; background: #a7d4f7; border-color: #a7d4f7; }
+.d-Debilitated { color: #fff; background: #c4414c; border-color: #c4414c; }
+.d-GreatEnemy, .d-Enemy { color: #f4a5ab; }
+.d-GreatFriend, .d-Friend { color: #9de0bd; }
+.flag { color: var(--warn); font-weight: 600; }
+.muted { color: var(--muted); }
+.chart-wrap { text-align: center; }
+.chart-wrap svg { width: 100%; max-width: 360px; height: auto; }
+.chart-title { font-weight: 600; margin-bottom: 6px; }
+.dasha-table tr.lvl0 td { font-weight: 600; }
+.dasha-table tr.active td { background: rgba(232,176,75,.16); }
+.dasha-table tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.dasha-table .toggle { display: inline-block; width: 18px; color: var(--accent); cursor: pointer; user-select: none; }
+.active-path { display: flex; flex-wrap: wrap; gap: 10px; }
+.active-path .step { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.active-path .step b { color: var(--accent); }
+.yoga { border-left: 3px solid var(--accent2); }
+.yoga.cat-Afflictive { border-left-color: var(--bad); }
+.yoga.cat-PanchaMahapurusha { border-left-color: var(--good); }
+.yoga .notes { margin: 6px 0 0; padding-left: 18px; color: var(--warn); font-size: 12px; }
+.sav-hi { color: var(--good); font-weight: 600; } .sav-lo { color: var(--bad); font-weight: 600; }
+.legend span { margin-right: 14px; font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.empty { color: var(--muted); padding: 40px; text-align: center; }
+.interp li { margin-bottom: 6px; line-height: 1.45; }
+.alert { padding: 10px 14px; border-radius: 8px; background: rgba(229,100,110,.12); border: 1px solid rgba(229,100,110,.4); }
+.alert.ok { background: rgba(76,195,138,.1); border-color: rgba(76,195,138,.4); }
+svg.chart tspan.pl { fill: var(--natal); font-weight: 500; }
+svg.chart tspan.pl-retro { fill: #f2c97d; font-weight: 600; }
+svg.chart tspan.tr { fill: var(--transit); font-weight: 600; }
+.bar-wrap { overflow-x: auto; }
+.bar-wrap svg { width: 100%; max-width: 780px; height: auto; display: block; }
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+.filter-row button { background: var(--panel2); color: var(--muted); border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px; font-size: 12px; }
+.filter-row button.active { background: var(--accent); color: #1a1205; border-color: var(--accent); font-weight: 600; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">☉</span>
+    <div>
+      <h1>Jyotisha Dashboard</h1>
+      <small>Parashari &amp; Jaimini · Lahiri (Chitrapaksha) · Standalone Offline HTML</small>
+    </div>
+  </div>
+  <div class="toggles">
+    <label>Chart style
+      <select id="chartStyle">
+        <option value="south">South Indian</option>
+        <option value="north">North Indian</option>
+      </select>
+    </label>
+    <label>Houses
+      <select id="houseSystem">
+        <option value="whole">Whole Sign (Rashi = Bhava)</option>
+        <option value="sripati">Sripati Bhava Chalit</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <form id="birthForm" autocomplete="off">
+      <h2>Birth Data</h2>
+      <label>Name<input name="name" type="text" value="Sample Native"></label>
+      <label>Date<input name="date" type="date" value="2000-01-01" required></label>
+      <label>Time (local)<input name="time" type="time" step="1" value="12:00:00" required></label>
+      <div class="row2">
+        <label>Latitude (N+)<input name="lat" type="number" step="0.0001" value="28.6139" required></label>
+        <label>Longitude (E+)<input name="lon" type="number" step="0.0001" value="77.2090" required></label>
+      </div>
+      <label>Timezone (hours from UTC)<input name="tz" type="number" step="0.25" value="5.5" required></label>
+      <h2>Settings</h2>
+      <label>Rahu / Ketu
+        <select name="node"><option value="mean">Mean node</option><option value="true">True node</option></select>
+      </label>
+      <label>Dasha year length
+        <select name="year_length">
+          <option value="365.2425">365.2425 days (Gregorian)</option>
+          <option value="365.25">365.25 days (Julian)</option>
+          <option value="365.256363">365.2564 days (Sidereal)</option>
+          <option value="360">360 days (Savana)</option>
+        </select>
+      </label>
+      <label>Transit / reference moment<small>(birth timezone; blank = now)</small>
+        <input name="transit" type="datetime-local" step="1">
+      </label>
+      <button type="submit" id="calcBtn">Calculate</button>
+      <p id="status" class="status"></p>
+    </form>
+  </aside>
+
+  <main>
+    <nav class="tabs" id="tabs">
+      <button data-tab="basics" class="active">Basics &amp; Panchanga</button>
+      <button data-tab="vargas">Divisional Charts</button>
+      <button data-tab="dasha">Vimshottari Dasha</button>
+      <button data-tab="strength">Shadbala &amp; Ashtakavarga</button>
+      <button data-tab="yogas">Yogas &amp; Gochara</button>
+    </nav>
+    <section id="tab-basics" class="tab active"></section>
+    <section id="tab-vargas" class="tab"></section>
+    <section id="tab-dasha" class="tab"></section>
+    <section id="tab-strength" class="tab"></section>
+    <section id="tab-yogas" class="tab"></section>
+  </main>
+</div>
+<script>
+/* Pure-JavaScript Astronomical Ephemeris — Strict Chitrapaksha / Lahiri Ayanamsa.
+ * Algorithms: Meeus (Astronomical Algorithms, 2nd ed.), ELP-2000/82 truncated Moon,
+ * JPL J2000 planetary elements with Jupiter/Saturn mutual perturbations.
+ * Zero external dependencies; runs directly from file:// in any browser.
+ */
+(function () {
+  const D2R = Math.PI / 180;
+  const R2D = 180 / Math.PI;
+  const mod360 = (x) => ((x % 360) + 360) % 360;
+  const sind = (d) => Math.sin(d * D2R);
+  const cosd = (d) => Math.cos(d * D2R);
+  const tand = (d) => Math.tan(d * D2R);
+  const atan2d = (y, x) => Math.atan2(y, x) * R2D;
+
+  function julday(y, m, d, h) {
+    if (m <= 2) { y -= 1; m += 12; }
+    const A = Math.floor(y / 100);
+    const B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + h / 24 + B - 1524.5;
+  }
+
+  function revjul(jd) {
+    const Z = Math.floor(jd + 0.5);
+    const F = jd + 0.5 - Z;
+    let A = Z;
+    if (Z >= 2299161) {
+      const alpha = Math.floor((Z - 1867216.25) / 36524.25);
+      A = Z + 1 + alpha - Math.floor(alpha / 4);
+    }
+    const B = A + 1524;
+    const C = Math.floor((B - 122.1) / 365.25);
+    const D = Math.floor(365.25 * C);
+    const E = Math.floor((B - D) / 30.6001);
+    const day = B - D - Math.floor(30.6001 * E) + F;
+    const month = E < 14 ? E - 1 : E - 13;
+    const year = month > 2 ? C - 4716 : C - 4715;
+    const dInt = Math.floor(day);
+    const hours = (day - dInt) * 24;
+    return { year, month, day: dInt, hours };
+  }
+
+  function localToJdUt(year, month, day, hour, minute, second, tzHours) {
+    const utHours = hour + minute / 60 + second / 3600 - tzHours;
+    return julday(year, month, day, utHours);
+  }
+
+  function jdUtToLocalParts(jdUt, tzHours) {
+    const r = revjul(jdUt + tzHours / 24);
+    let h = Math.floor(r.hours);
+    let mF = (r.hours - h) * 60;
+    let m = Math.floor(mF);
+    let s = Math.round((mF - m) * 60);
+    if (s === 60) { s = 0; m += 1; }
+    if (m === 60) { m = 0; h += 1; }
+    if (h === 24) {
+      const nxt = revjul(jdUt + tzHours / 24 + 1 / 86400);
+      return { year: nxt.year, month: nxt.month, day: nxt.day, hour: 0, minute: 0, second: 0 };
+    }
+    return { year: r.year, month: r.month, day: r.day, hour: h, minute: m, second: s };
+  }
+
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  function fmtLocal(jdUt, tzHours, seconds = true) {
+    if (jdUt == null || !isFinite(jdUt)) return null;
+    const p = jdUtToLocalParts(jdUt, tzHours);
+    const base = `${p.year}-${pad2(p.month)}-${pad2(p.day)} ${pad2(p.hour)}:${pad2(p.minute)}`;
+    return seconds ? `${base}:${pad2(p.second)}` : base;
+  }
+
+  function nowJdUt() {
+    const now = new Date();
+    return julday(
+      now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(),
+      now.getUTCHours() + now.getUTCMinutes() / 60 + (now.getUTCSeconds() + now.getUTCMilliseconds() / 1000) / 3600
+    );
+  }
+
+  /* Nutation in longitude (dPsi) & obliquity (dEps) in degrees, plus mean/true obliquity */
+  function nutationAndObliquity(jd) {
+    const T = (jd - 2451545.0) / 36525.0;
+    const Om = mod360(125.04452 - 1934.136261 * T + 0.0020708 * T * T);
+    const L = mod360(280.4665 + 36000.7698 * T);
+    const Lp = mod360(218.3165 + 481267.8813 * T);
+    const dPsi = (-17.20 * sind(Om) - 1.32 * sind(2 * L) - 0.23 * sind(2 * Lp) + 0.21 * sind(2 * Om)) / 3600;
+    const dEps = (9.20 * cosd(Om) + 0.57 * cosd(2 * L) + 0.10 * cosd(2 * Lp) - 0.09 * cosd(2 * Om)) / 3600;
+    const eps0 = 23.439291111 - (46.8150 * T + 0.00059 * T * T - 0.001813 * T * T * T) / 3600;
+    return { dPsi, dEps, eps0, eps: eps0 + dEps };
+  }
+
+  /* Chitrapaksha / Lahiri Ayanamsa:
+   * Calibrated to Calendar Reform Committee epoch 1956-03-21 0h TT (JD 2435553.5) = 23°15'00.658".
+   * True Lahiri includes nutation in longitude (dPsi) so sidereal = true_tropical - ayanamsa_true.
+   */
+  function ayanamsaMean(jd) {
+    const T = (jd - 2435553.5) / 36525.0;
+    // General precession in longitude (IAU) from 1956.22 epoch
+    const precArcsec = 5027.86 * T + 1.11113 * T * T;
+    return 23 + 15 / 60 + 0.658 / 3600 + precArcsec / 3600;
+  }
+
+  function ayanamsa(jd) {
+    const { dPsi } = nutationAndObliquity(jd);
+    return ayanamsaMean(jd) + dPsi;
+  }
+
+  /* Tropical apparent Sun (Meeus Ch. 25) */
+  function tropicalSun(jd) {
+    const T = (jd - 2451545.0) / 36525.0;
+    const L0 = mod360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    const M = mod360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+    const e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sind(M)
+      + (0.019993 - 0.000101 * T) * sind(2 * M)
+      + 0.000289 * sind(3 * M);
+    const trueLon = L0 + C;
+    const nu = M + C;
+    const R = (1.000001018 * (1 - e * e)) / (1 + e * cosd(nu));
+    const Om = 125.04 - 1934.136 * T;
+    const appLon = mod360(trueLon - 0.00569 - 0.00478 * sind(Om));
+    return { lon: appLon, lat: 0, R };
+  }
+
+  /* Tropical apparent Moon — Meeus Ch. 47 (ELP-2000/82 main terms) */
+  const MOON_L = [
+    [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],
+    [0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],
+    [2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+    [0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],
+    [4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+    [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+    [2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],
+    [2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],
+    [0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],
+    [2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],
+    [2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],
+    [2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],
+    [4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],
+    [1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],
+    [0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]
+  ];
+  const MOON_B = [
+    [0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],
+    [2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],
+    [2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],
+    [2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],
+    [2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794]
+  ];
+
+  function tropicalMoon(jd) {
+    const T = (jd - 2451545.0) / 36525.0;
+    const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    const Lp = mod360(218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000);
+    const D = mod360(297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000);
+    const M = mod360(357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000);
+    const Mp = mod360(134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000);
+    const F = mod360(93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000);
+    const A1 = mod360(119.75 + 131.849 * T);
+    const A2 = mod360(53.09 + 479264.290 * T);
+    const A3 = mod360(313.45 + 481266.484 * T);
+    const E = 1 - 0.002516 * T - 0.0000074 * T2;
+
+    let sL = 0;
+    for (let i = 0; i < MOON_L.length; i++) {
+      const [cD, cM, cMp, cF, coef] = MOON_L[i];
+      let term = coef * sind(cD * D + cM * M + cMp * Mp + cF * F);
+      if (Math.abs(cM) === 1) term *= E;
+      else if (Math.abs(cM) === 2) term *= E * E;
+      sL += term;
+    }
+    sL += 3958 * sind(A1) + 1962 * sind(Lp - F) + 318 * sind(A2);
+
+    let sB = 0;
+    for (let i = 0; i < MOON_B.length; i++) {
+      const [cD, cM, cMp, cF, coef] = MOON_B[i];
+      let term = coef * sind(cD * D + cM * M + cMp * Mp + cF * F);
+      if (Math.abs(cM) === 1) term *= E;
+      else if (Math.abs(cM) === 2) term *= E * E;
+      sB += term;
+    }
+    sB += -2235 * sind(Lp) + 382 * sind(A3) + 175 * sind(A1 - F) + 175 * sind(A1 + F) + 127 * sind(Lp - Mp) - 115 * sind(Lp + Mp);
+
+    const { dPsi } = nutationAndObliquity(jd);
+    return { lon: mod360(Lp + sL / 1e6 + dPsi), lat: sB / 1e6 };
+  }
+
+  /* Mean & True Lunar Node (Meeus Ch. 47) */
+  function tropicalNode(jd, mode) {
+    const T = (jd - 2451545.0) / 36525.0;
+    const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    let Om = mod360(125.0445479 - 1934.1362891 * T + 0.0020754 * T2 + T3 / 467441 - T4 / 60616000);
+    if (mode === "true") {
+      const D = mod360(297.8501921 + 445267.1114034 * T);
+      const M = mod360(357.5291092 + 35999.0502909 * T);
+      const Mp = mod360(134.9633964 + 477198.8675055 * T);
+      const F = mod360(93.2720950 + 483202.0175233 * T);
+      Om += -1.4979 * sind(2 * (D - F))
+        - 0.1500 * sind(M)
+        - 0.1226 * sind(2 * D)
+        + 0.1176 * sind(2 * F)
+        - 0.0801 * sind(2 * (Mp - F));
+    }
+    const { dPsi } = nutationAndObliquity(jd);
+    return { lon: mod360(Om + dPsi), lat: 0 };
+  }
+
+  /* JPL J2000 Mean Elements (Standish 1800-2050) for Earth + 5 classical planets */
+  const ELEM = {
+    Earth:   [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668, 100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0.0, 0.0],
+    Mercury: [0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749, 252.25032350, 149472.67411175, 77.45779628, 0.16047689, 48.33076593, -0.12534081],
+    Venus:   [0.72333566, 0.00000390, 0.00677672, -0.00004107, 3.39467605, -0.00078890, 181.97909950, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418],
+    Mars:    [1.52371034, 0.00001847, 0.09339410, 0.00007882, 1.84969142, -0.00813131, -4.55343205, 19140.30268499, -23.94362959, 0.44441088, 49.55953891, -0.29257343],
+    Jupiter: [5.20288700, -0.00011607, 0.04838624, -0.00013253, 1.30439695, -0.00183714, 34.39644051, 3034.74612775, 14.72847983, 0.21252668, 100.47390909, 0.20469106],
+    Saturn:  [9.53667594, -0.00125060, 0.05386179, -0.00050991, 2.48599187, 0.00193609, 49.95424423, 1222.49362201, 92.59887831, -0.41897216, 113.66242448, -0.28867794]
+  };
+
+  function helioXYZ(name, T) {
+    const [a0, da, e0, de, i0, di, L0, dL, w0, dw, O0, dO] = ELEM[name];
+    const a = a0 + da * T;
+    const e = e0 + de * T;
+    const inc = i0 + di * T;
+    const L = mod360(L0 + dL * T);
+    const wbar = w0 + dw * T;
+    const Om = O0 + dO * T;
+    const w = wbar - Om;
+    let M = mod360(L - wbar);
+    // Jupiter & Saturn extra JPL periodic correction for 1800-2050
+    if (name === "Jupiter") {
+      M += -0.00012452 * T * T + 0.06064060 * cosd(38.35125 * T) - 0.35635438 * sind(38.35125 * T);
+    } else if (name === "Saturn") {
+      M += 0.00025899 * T * T - 0.13434469 * cosd(38.35125 * T) + 0.87320147 * sind(38.35125 * T);
+    }
+    const Mr = mod360(M) * D2R;
+    let E = Mr + e * Math.sin(Mr);
+    for (let k = 0; k < 7; k++) {
+      E -= (E - e * Math.sin(E) - Mr) / (1 - e * Math.cos(E));
+    }
+    const xp = a * (Math.cos(E) - e);
+    const yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+    const cO = cosd(Om), sO = sind(Om), cw = cosd(w), sw = sind(w), ci = cosd(inc), si = sind(inc);
+    const x = (cw * cO - sw * sO * ci) * xp + (-sw * cO - cw * sO * ci) * yp;
+    const y = (cw * sO + sw * cO * ci) * xp + (-sw * sO + cw * cO * ci) * yp;
+    const z = (sw * si) * xp + (cw * si) * yp;
+    return [x, y, z];
+  }
+
+  function tropicalPlanet(jd, name) {
+    if (name === "Sun") return tropicalSun(jd);
+    if (name === "Moon") return tropicalMoon(jd);
+    const T = (jd - 2451545.0) / 36525.0;
+    const [xe, ye, ze] = helioXYZ("Earth", T);
+    let [xp, yp, zp] = helioXYZ(name, T);
+    const dist = Math.hypot(xp - xe, yp - ye, zp - ze);
+    // Light-time correction
+    const Tlt = (jd - 0.0057755183 * dist - 2451545.0) / 36525.0;
+    [xp, yp, zp] = helioXYZ(name, Tlt);
+    const dx = xp - xe, dy = yp - ye, dz = zp - ze;
+    // Ecliptic J2000 -> ecliptic of date (precession in longitude ~ 1.396971°/century)
+    const lonJ2000 = mod360(atan2d(dy, dx));
+    const lat = atan2d(dz, Math.hypot(dx, dy));
+    const pLon = (5028.796195 * T + 1.1054348 * T * T) / 3600;
+    const { dPsi } = nutationAndObliquity(jd);
+    return { lon: mod360(lonJ2000 + pLon + dPsi), lat };
+  }
+
+  function eclToDecl(lon, lat, jd) {
+    const { eps } = nutationAndObliquity(jd);
+    const s = sind(lat) * cosd(eps) + cosd(lat) * sind(eps) * sind(lon);
+    return Math.asin(Math.max(-1, Math.min(1, s))) * R2D;
+  }
+
+  function bodySidereal(jd, name, node = "mean") {
+    const aya = ayanamsa(jd);
+    if (name === "Rahu" || name === "Ketu") {
+      const r = tropicalNode(jd, node);
+      let lon = mod360(r.lon - aya);
+      if (name === "Ketu") lon = mod360(lon + 180);
+      return { lon, lat: 0, tropLon: name === "Ketu" ? mod360(r.lon + 180) : r.lon };
+    }
+    const p = tropicalPlanet(jd, name);
+    return { lon: mod360(p.lon - aya), lat: p.lat, tropLon: p.lon };
+  }
+
+  function bodyLongitude(jd, name, node = "mean") {
+    const c = bodySidereal(jd, name, node);
+    const dt = 0.02;
+    const p1 = bodySidereal(jd - dt, name, node).lon;
+    const p2 = bodySidereal(jd + dt, name, node).lon;
+    let diff = p2 - p1;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    const speed = diff / (2 * dt);
+    const decl = eclToDecl(c.tropLon, c.lat, jd);
+    return { lon: c.lon, speed, retro: speed < 0, decl };
+  }
+
+  function planetPositions(jd, node = "mean") {
+    const names = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+    const out = {};
+    for (const p of names) out[p] = bodyLongitude(jd, p, node);
+    return out;
+  }
+
+  /* Sidereal Ascendant (Lagna) and Midheaven (MC) */
+  function lagnaAndMc(jd, lat, lon) {
+    const T = (jd - 2451545.0) / 36525.0;
+    const gmst = mod360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000);
+    const { dPsi, eps } = nutationAndObliquity(jd);
+    const gast = mod360(gmst + dPsi * cosd(eps));
+    const ramc = mod360(gast + lon);
+    const mcTrop = mod360(atan2d(sind(ramc), cosd(ramc) * cosd(eps)));
+    const ascTrop = mod360(atan2d(cosd(ramc), -(sind(ramc) * cosd(eps) + tand(lat) * sind(eps))));
+    const aya = ayanamsa(jd);
+    return { lagna: mod360(ascTrop - aya), mc: mod360(mcTrop - aya) };
+  }
+
+  /* Solar altitude for sunrise / sunset (-0.8333° upper limb + standard refraction) */
+  function sunAltitude(jd, lat, lon) {
+    const sun = tropicalSun(jd);
+    const { dPsi, eps } = nutationAndObliquity(jd);
+    const ra = mod360(atan2d(sind(sun.lon) * cosd(eps), cosd(sun.lon)));
+    const decl = Math.asin(Math.max(-1, Math.min(1, sind(eps) * sind(sun.lon)))) * R2D;
+    const T = (jd - 2451545.0) / 36525.0;
+    const gmst = mod360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T);
+    const lst = mod360(gmst + dPsi * cosd(eps) + lon);
+    const ha = lst - ra;
+    const sinAlt = sind(lat) * sind(decl) + cosd(lat) * cosd(decl) * cosd(ha);
+    return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * R2D;
+  }
+
+  function findSunCrossing(jdStart, lat, lon, rising) {
+    const h0 = -0.8333;
+    const step = 1 / 48; // 30 minutes
+    let t = jdStart;
+    let prev = sunAltitude(t, lat, lon) - h0;
+    for (let i = 0; i < 60; i++) {
+      const t2 = t + step;
+      const cur = sunAltitude(t2, lat, lon) - h0;
+      if ((rising && prev < 0 && cur >= 0) || (!rising && prev >= 0 && cur < 0)) {
+        let a = t, b = t2, fa = prev;
+        for (let k = 0; k < 32; k++) {
+          const m = 0.5 * (a + b);
+          const fm = sunAltitude(m, lat, lon) - h0;
+          if ((fa <= 0) === (fm <= 0)) { a = m; fa = fm; } else { b = m; }
+        }
+        return 0.5 * (a + b);
+      }
+      t = t2; prev = cur;
+    }
+    return null;
+  }
+
+  function sunEvents(jd, lat, lon) {
+    let risePrev = findSunCrossing(jd - 1.0, lat, lon, true);
+    let riseNext = null;
+    if (risePrev != null) {
+      let nxt = findSunCrossing(risePrev + 0.02, lat, lon, true);
+      while (nxt != null && nxt <= jd) {
+        risePrev = nxt;
+        nxt = findSunCrossing(risePrev + 0.02, lat, lon, true);
+      }
+      riseNext = nxt;
+    }
+    const sunset = risePrev != null ? findSunCrossing(risePrev + 0.02, lat, lon, false) : null;
+    return { sunrise: risePrev, sunset, next_sunrise: riseNext };
+  }
+
+  function findRoot(fn, a, b, tol = 1e-6, maxIter = 70) {
+    let fa = fn(a);
+    for (let i = 0; i < maxIter; i++) {
+      const m = 0.5 * (a + b);
+      const fm = fn(m);
+      if ((fa <= 0) === (fm <= 0)) { a = m; fa = fm; } else { b = m; }
+      if (b - a < tol) break;
+    }
+    return 0.5 * (a + b);
+  }
+
+  window.LahiriEphemeris = {
+    AYANAMSA_NAME: "Lahiri (Chitrapaksha)",
+    EPHEMERIS_DESC: "Built-in Meeus / ELP-2000 & JPL J2000 analytical ephemeris (offline browser)",
+    mod360, julday, revjul, localToJdUt, jdUtToLocalParts, fmtLocal, nowJdUt,
+    ayanamsa, ayanamsaMean, bodyLongitude, planetPositions, lagnaAndMc, sunEvents, findRoot
+  };
+})();
+
+
+/* Pure-JavaScript Parashari & Jaimini Calculation Engine (BPHS conventions).
+ * Strict Lahiri (Chitrapaksha) Ayanamsa; Whole Sign default + optional Sripati Bhava Chalit.
+ */
+(function () {
+  const Eph = window.LahiriEphemeris;
+  const mod360 = Eph.mod360;
+
+  const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+    "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+  const SIGNS_SKT = ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya",
+    "Tula", "Vrischika", "Dhanu", "Makara", "Kumbha", "Meena"];
+  const PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+  const SEVEN = PLANETS.slice(0, 7);
+  const ABBR = { Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me", Jupiter: "Ju",
+    Venus: "Ve", Saturn: "Sa", Rahu: "Ra", Ketu: "Ke", Lagna: "As" };
+  const SIGN_LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury",
+    "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"];
+  const EXALTATION = { Sun: [0, 10], Moon: [1, 3], Mars: [9, 28], Mercury: [5, 15],
+    Jupiter: [3, 5], Venus: [11, 27], Saturn: [6, 20], Rahu: [1, 20], Ketu: [7, 20] };
+  const DEBILITATION = {};
+  for (const p in EXALTATION) DEBILITATION[p] = [(EXALTATION[p][0] + 6) % 12, EXALTATION[p][1]];
+  const MOOLATRIKONA = { Sun: [4, 0, 20], Moon: [1, 3, 30], Mars: [0, 0, 12],
+    Mercury: [5, 15, 20], Jupiter: [8, 0, 10], Venus: [6, 0, 15], Saturn: [10, 0, 20] };
+  const OWN_SIGNS = { Sun: [4], Moon: [3], Mars: [0, 7], Mercury: [2, 5], Jupiter: [8, 11],
+    Venus: [1, 6], Saturn: [9, 10], Rahu: [10], Ketu: [7] };
+  const NATURAL_FRIENDS = {
+    Sun: ["Moon", "Mars", "Jupiter"], Moon: ["Sun", "Mercury"], Mars: ["Sun", "Moon", "Jupiter"],
+    Mercury: ["Sun", "Venus"], Jupiter: ["Sun", "Moon", "Mars"], Venus: ["Mercury", "Saturn"],
+    Saturn: ["Mercury", "Venus"], Rahu: ["Mercury", "Venus", "Saturn"], Ketu: ["Mercury", "Venus", "Saturn"]
+  };
+  const NATURAL_ENEMIES = {
+    Sun: ["Venus", "Saturn"], Moon: [], Mars: ["Mercury"], Mercury: ["Moon"],
+    Jupiter: ["Mercury", "Venus"], Venus: ["Sun", "Moon"], Saturn: ["Sun", "Moon", "Mars"],
+    Rahu: ["Sun", "Moon", "Mars"], Ketu: ["Sun", "Moon", "Mars"]
+  };
+  const COMBUSTION_ORB = { Moon: [12, 12], Mars: [17, 17], Mercury: [14, 12],
+    Jupiter: [11, 11], Venus: [10, 8], Saturn: [15, 15] };
+  const GRAHA_DRISHTI = { Sun: [7], Moon: [7], Mercury: [7], Venus: [7],
+    Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
+  const NAKSHATRAS = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra",
+    "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta",
+    "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha",
+    "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada",
+    "Uttara Bhadrapada", "Revati"];
+  const NAK_SPAN = 360 / 27;
+  const TITHIS = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi",
+    "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"];
+  const YOGAS_PANCH = ["Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda",
+    "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra",
+    "Siddhi", "Vyatipata", "Variyan", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla",
+    "Brahma", "Indra", "Vaidhriti"];
+  const KARANAS_MOV = ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti"];
+  const VARA_NAMES = ["Ravivara", "Somavara", "Mangalavara", "Budhavara", "Guruvara", "Shukravara", "Shanivara"];
+  const VARA_LORDS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+  const CHALDEAN = ["Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"];
+  const DASHA_ORDER = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
+  const DASHA_YEARS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
+  const LEVEL_NAMES = ["Mahadasha", "Antardasha", "Pratyantardasha", "Sookshma", "Prana"];
+  const YEAR_LENGTHS = { "365.2425": 365.2425, "365.25": 365.25, "360": 360.0, "365.256363": 365.256363 };
+  const SHADBALA_REQUIRED = { Sun: 6.5, Moon: 6.0, Mars: 5.0, Mercury: 7.0, Jupiter: 6.5, Venus: 5.5, Saturn: 5.0 };
+  const NAISARGIKA_BALA = { Sun: 60.0, Moon: 51.43, Venus: 42.86, Jupiter: 34.29, Mercury: 25.71, Mars: 17.14, Saturn: 8.57 };
+  const MEAN_MOTION = { Mars: 0.524, Mercury: 0.9856, Jupiter: 0.0831, Venus: 0.9856, Saturn: 0.0335 };
+  const VARGA_NAMES = { 1: "Rashi", 2: "Hora", 3: "Drekkana", 7: "Saptamsa", 9: "Navamsa", 10: "Dasamsa", 12: "Dwadasamsa", 30: "Trimsamsa" };
+  const KARAKA_NAMES = ["Atmakaraka", "Amatyakaraka", "Bhratrikaraka", "Matrikaraka", "Putrakaraka", "Gnatikaraka", "Darakaraka"];
+  const COMPOUND_LABEL = { 2: "Great Friend", 1: "Friend", 0: "Neutral", "-1": "Enemy", "-2": "Great Enemy" };
+
+  const signOf = (lon) => Math.floor(mod360(lon) / 30);
+  const degInSign = (lon) => mod360(lon) % 30;
+  const houseFrom = (sign, ref) => ((sign - ref + 12) % 12) + 1;
+  const arcDir = (a, b) => mod360(b - a);
+  const arcMin = (a, b) => { const d = Math.abs(mod360(a - b)); return d > 180 ? 360 - d : d; };
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  function fmtDms(lon, inSign = true) {
+    const x = inSign ? degInSign(lon) : mod360(lon);
+    let d = Math.floor(x);
+    const mF = (x - d) * 60;
+    let m = Math.floor(mF);
+    let s = Math.round((mF - m) * 60);
+    if (s === 60) { s = 0; m += 1; }
+    if (m === 60) { m = 0; d += 1; }
+    return `${pad2(d)}°${pad2(m)}'${pad2(s)}"`;
+  }
+
+  /* ---------- VARGAS ---------- */
+  const partIdx = (d, size) => Math.min(Math.floor(d / size + 1e-12), Math.round(30 / size) - 1);
+
+  function vargaSign(lon, n) {
+    const s = signOf(lon), d = degInSign(lon), odd = (s % 2 === 0);
+    if (n === 1) return s;
+    if (n === 2) { const f = d < 15; return odd ? (f ? 4 : 3) : (f ? 3 : 4); }
+    if (n === 3) return (s + 4 * partIdx(d, 10)) % 12;
+    if (n === 7) { const p = partIdx(d, 30 / 7); return (odd ? s + p : s + 6 + p) % 12; }
+    if (n === 9) return (s * 9 + partIdx(d, 10 / 3)) % 12;
+    if (n === 10) { const p = partIdx(d, 3); return (odd ? s + p : s + 8 + p) % 12; }
+    if (n === 12) return (s + partIdx(d, 2.5)) % 12;
+    if (n === 30) {
+      const bounds = odd ? [[5,0],[10,10],[18,8],[25,2],[30,6]] : [[5,1],[12,5],[20,11],[25,9],[30,7]];
+      for (const [u, sgn] of bounds) if (d < u) return sgn;
+      return bounds[bounds.length - 1][1];
+    }
+    return s;
+  }
+
+  function vargaLongitude(lon, n) {
+    return vargaSign(lon, n) * 30 + ((degInSign(lon) * n) % 30);
+  }
+
+  /* ---------- DIGNITY & ASPECTS ---------- */
+  function naturalRelation(a, b) {
+    if ((NATURAL_FRIENDS[a] || []).includes(b)) return 1;
+    if ((NATURAL_ENEMIES[a] || []).includes(b)) return -1;
+    return 0;
+  }
+  const temporalRelation = (sa, sb) => [2, 3, 4, 10, 11, 12].includes(houseFrom(sb, sa)) ? 1 : -1;
+  const compoundRelation = (a, b, signs) => a === b ? 2 : naturalRelation(a, b) + temporalRelation(signs[a], signs[b]);
+
+  function dignity(planet, lon, signs = null, useDegrees = true) {
+    const s = signOf(lon), d = degInSign(lon);
+    if (MOOLATRIKONA[planet]) {
+      const [ms, lo, hi] = MOOLATRIKONA[planet];
+      if (s === ms && (!useDegrees || (d >= lo && d < hi))) {
+        if (!(planet === "Moon" && useDegrees && d < 3)) return "Moolatrikona";
+      }
+    }
+    if (s === EXALTATION[planet][0]) {
+      if (planet === "Mercury" && useDegrees && d >= 20) return "Own";
+      return "Exalted";
+    }
+    if (s === DEBILITATION[planet][0]) return "Debilitated";
+    if ((OWN_SIGNS[planet] || []).includes(s)) return "Own";
+    const lord = SIGN_LORDS[s];
+    if (lord === planet) return "Own";
+    const rel = (signs && signs[planet] != null && signs[lord] != null)
+      ? compoundRelation(planet, lord, signs) : naturalRelation(planet, lord);
+    return COMPOUND_LABEL[rel];
+  }
+
+  function combustion(planet, lon, speed, sunLon) {
+    if (!COMBUSTION_ORB[planet]) return [false, null];
+    const dist = Math.abs(((lon - sunLon + 540) % 360) - 180);
+    const orb = COMBUSTION_ORB[planet][speed < 0 ? 1 : 0];
+    return [dist <= orb, Math.round(dist * 1000) / 1000];
+  }
+
+  const grahaDrishtiSigns = (p, s) => GRAHA_DRISHTI[p].map((h) => (s + h - 1) % 12);
+  const aspectsPlanet = (a, b, signs) => grahaDrishtiSigns(a, signs[a]).includes(signs[b]);
+
+  function rashiDrishtiSigns(s) {
+    const nat = s % 3, out = [];
+    for (let t = 0; t < 12; t++) {
+      if (t === s) continue;
+      if (nat === 0 && t % 3 === 1 && t !== (s + 1) % 12) out.push(t);
+      else if (nat === 1 && t % 3 === 0 && t !== (s + 11) % 12) out.push(t);
+      else if (nat === 2 && t % 3 === 2) out.push(t);
+    }
+    return out;
+  }
+
+  const isKendra = (s, ref) => [1, 4, 7, 10].includes(houseFrom(s, ref));
+
+  function neechabhanga(planet, positions, lagnaSign) {
+    const signs = {};
+    for (const p of PLANETS) signs[p] = signOf(positions[p].lon);
+    const s = signs[planet];
+    if (!EXALTATION[planet] || s !== DEBILITATION[planet][0]) return [];
+    const moon = signs.Moon, reasons = [];
+    const dispositor = SIGN_LORDS[s];
+    const exaltLord = SIGN_LORDS[EXALTATION[planet][0]];
+    const exaltedHere = SEVEN.filter((p) => EXALTATION[p][0] === s);
+    function kCheck(p, label) {
+      if (p === planet || signs[p] == null) return;
+      const refs = [];
+      if (isKendra(signs[p], lagnaSign)) refs.push("Lagna");
+      if (isKendra(signs[p], moon) && p !== "Moon") refs.push("Moon");
+      if (refs.length) reasons.push(`${label} is in a kendra from ${refs.join(" & ")}`);
+    }
+    kCheck(dispositor, `Debilitation-sign lord ${dispositor}`);
+    if (exaltLord !== dispositor) kCheck(exaltLord, `Exaltation-sign lord ${exaltLord}`);
+    for (const p of exaltedHere) kCheck(p, `${p} (exalted in ${SIGNS[s]})`);
+    if (dispositor !== planet && aspectsPlanet(dispositor, planet, signs)) reasons.push(`Dispositor ${dispositor} aspects ${planet}`);
+    if (dispositor !== planet && signs[dispositor] === s) reasons.push(`Dispositor ${dispositor} is conjunct ${planet}`);
+    if (exaltLord !== planet && isKendra(signs[dispositor], signs[exaltLord])) reasons.push(`${dispositor} and ${exaltLord} are in mutual kendras`);
+    if (vargaSign(positions[planet].lon, 9) === EXALTATION[planet][0]) reasons.push(`${planet} is exalted in Navamsa`);
+    return reasons;
+  }
+
+  /* ---------- HOUSES (WHOLE SIGN & SRIPATI) ---------- */
+  function wholeSignHouses(lagnaLon) {
+    const asc = signOf(lagnaLon);
+    return Array.from({ length: 12 }, (_, i) => {
+      const s = (asc + i) % 12;
+      return { house: i + 1, sign: s, start: s * 30, mid: s * 30 + 15 };
+    });
+  }
+
+  function sripatiHouses(asc, mc) {
+    const ic = mod360(mc + 180), dsc = mod360(asc + 180);
+    const c = new Array(12).fill(0);
+    c[0] = asc; c[3] = ic; c[6] = dsc; c[9] = mc;
+    const q1 = arcDir(asc, ic), q2 = arcDir(ic, dsc), q3 = arcDir(dsc, mc), q4 = arcDir(mc, asc);
+    c[1] = mod360(asc + q1 / 3); c[2] = mod360(asc + 2 * q1 / 3);
+    c[4] = mod360(ic + q2 / 3);  c[5] = mod360(ic + 2 * q2 / 3);
+    c[7] = mod360(dsc + q3 / 3); c[8] = mod360(dsc + 2 * q3 / 3);
+    c[10] = mod360(mc + q4 / 3); c[11] = mod360(mc + 2 * q4 / 3);
+    const out = c.map((mid, i) => {
+      const prev = c[(i + 11) % 12];
+      return { house: i + 1, mid, start: mod360(prev + arcDir(prev, mid) / 2) };
+    });
+    for (let i = 0; i < 12; i++) {
+      out[i].end = out[(i + 1) % 12].start;
+      out[i].sign = signOf(out[i].mid);
+    }
+    return out;
+  }
+
+  function sripatiHouseOf(lon, hs) {
+    for (const h of hs) if (arcDir(h.start, lon) < arcDir(h.start, h.end)) return h.house;
+    return 1;
+  }
+
+  /* ---------- PANCHANGA ---------- */
+  function nakshatraInfo(lon) {
+    const l = mod360(lon);
+    const idx = Math.floor(l / NAK_SPAN);
+    const within = l - idx * NAK_SPAN;
+    return { index: idx, name: NAKSHATRAS[idx], pada: Math.min(Math.floor(within / (NAK_SPAN / 4)) + 1, 4),
+      lord: DASHA_ORDER[idx % 9], fraction: within / NAK_SPAN };
+  }
+
+  function boundaryTimes(fn, jd, span) {
+    const val = fn(jd);
+    const idx = Math.floor(val / span);
+    const g = (target) => (t) => ((fn(t) - target + 540) % 360) - 180;
+    return [idx, Eph.findRoot(g(idx * span), jd - 1.6, jd), Eph.findRoot(g((idx + 1) * span), jd, jd + 1.6)];
+  }
+
+  function computePanchanga(jd, lat, lon, tz) {
+    const ev = Eph.sunEvents(jd, lat, lon);
+    const sunL = (t) => Eph.bodyLongitude(t, "Sun").lon;
+    const moonL = (t) => Eph.bodyLongitude(t, "Moon").lon;
+    const elong = (t) => mod360(moonL(t) - sunL(t));
+    const yogaL = (t) => mod360(sunL(t) + moonL(t));
+    const [tIdx, tS, tE] = boundaryTimes(elong, jd, 12);
+    const [nIdx, nS, nE] = boundaryTimes(moonL, jd, NAK_SPAN);
+    const [yIdx, yS, yE] = boundaryTimes(yogaL, jd, NAK_SPAN);
+    const [kIdx, kS, kE] = boundaryTimes(elong, jd, 6);
+    const paksha = tIdx < 15 ? "Shukla" : "Krishna";
+    const tName = tIdx === 14 ? "Purnima" : tIdx === 29 ? "Amavasya" : TITHIS[tIdx % 15];
+    const kName = kIdx === 0 ? "Kimstughna" : kIdx === 57 ? "Shakuni" : kIdx === 58 ? "Chatushpada" : kIdx === 59 ? "Naga" : KARANAS_MOV[(kIdx - 1) % 7];
+    const nak = nakshatraInfo(moonL(jd));
+
+    const refJd = ev.sunrise != null ? ev.sunrise : jd;
+    const varaIdx = (Math.floor(refJd + tz / 24 + 1.5) % 7 + 7) % 7;
+    let horaLord = null;
+    if (ev.sunrise != null) {
+      const hrs = Math.floor((jd - ev.sunrise) * 24);
+      horaLord = CHALDEAN[(CHALDEAN.indexOf(VARA_LORDS[varaIdx]) + hrs % 7 + 7) % 7];
+    }
+    const f = (t) => Eph.fmtLocal(t, tz);
+    return {
+      tithi: { index: tIdx + 1, paksha, name: tName, start: f(tS), end: f(tE), elongation: Math.round(elong(jd) * 1e4) / 1e4 },
+      vara: { name: VARA_NAMES[varaIdx], lord: VARA_LORDS[varaIdx], index: varaIdx },
+      nakshatra: { ...nak, start: f(nS), end: f(nE) },
+      yoga: { index: yIdx + 1, name: YOGAS_PANCH[yIdx], start: f(yS), end: f(yE) },
+      karana: { index: kIdx + 1, name: kName, start: f(kS), end: f(kE) },
+      sunrise: f(ev.sunrise), sunset: f(ev.sunset), next_sunrise: f(ev.next_sunrise),
+      sunrise_jd: ev.sunrise, sunset_jd: ev.sunset, next_sunrise_jd: ev.next_sunrise,
+      hora_lord: horaLord,
+      rise_method: "Upper limb of Sun with standard refraction (-0.8333°)"
+    };
+  }
+
+  /* ---------- VIMSHOTTARI DASHA (5 LEVELS) ---------- */
+  function birthBalance(moonLon) {
+    const l = mod360(moonLon), idx = Math.floor(l / NAK_SPAN);
+    const frac = (l - idx * NAK_SPAN) / NAK_SPAN;
+    const lord = DASHA_ORDER[idx % 9];
+    return { lord, frac, rem: DASHA_YEARS[lord] * (1 - frac) };
+  }
+
+  function dashaChildrenRaw(lord, startJd, years, yearLen) {
+    const out = [], i0 = DASHA_ORDER.indexOf(lord);
+    let t = startJd;
+    for (let k = 0; k < 9; k++) {
+      const sub = DASHA_ORDER[(i0 + k) % 9];
+      const subY = years * DASHA_YEARS[sub] / 120;
+      const end = t + subY * yearLen;
+      out.push({ lord: sub, start_jd: t, end_jd: end, years: subY });
+      t = end;
+    }
+    return out;
+  }
+
+  function decorateDasha(list, tz, refJd, level) {
+    for (const p of list) {
+      p.start = Eph.fmtLocal(p.start_jd, tz);
+      p.end = Eph.fmtLocal(p.end_jd, tz);
+      p.active = p.start_jd <= refJd && refJd < p.end_jd;
+      p.level = level;
+      p.level_name = LEVEL_NAMES[level];
+    }
+    return list;
+  }
+
+  function dashaChildren(lord, startJd, years, yearLenKey, tz, refJd, level) {
+    const yl = YEAR_LENGTHS[String(yearLenKey)] || 365.2425;
+    return decorateDasha(dashaChildrenRaw(lord, startJd, years, yl), tz, refJd, level);
+  }
+
+  function mahadashas(moonLon, birthJd, yearLen) {
+    const { lord, frac } = birthBalance(moonLon);
+    let t = birthJd - frac * DASHA_YEARS[lord] * yearLen;
+    const i0 = DASHA_ORDER.indexOf(lord), out = [];
+    for (let k = 0; k < 9; k++) {
+      const l = DASHA_ORDER[(i0 + k) % 9];
+      const end = t + DASHA_YEARS[l] * yearLen;
+      out.push({ lord: l, start_jd: t, end_jd: end, years: DASHA_YEARS[l] });
+      t = end;
+    }
+    return out;
+  }
+
+  function buildDasha(moonLon, birthJd, tz, refJd, yearLen) {
+    const mds = decorateDasha(mahadashas(moonLon, birthJd, yearLen), tz, refJd, 0);
+    for (const md of mds) {
+      md.children = decorateDasha(dashaChildrenRaw(md.lord, md.start_jd, md.years, yearLen), tz, refJd, 1);
+      for (const ad of md.children) {
+        ad.children = decorateDasha(dashaChildrenRaw(ad.lord, ad.start_jd, ad.years, yearLen), tz, refJd, 2);
+      }
+    }
+    const active = [];
+    let periods = mahadashas(moonLon, birthJd, yearLen);
+    for (let lvl = 0; lvl < 5; lvl++) {
+      const cur = periods.find((p) => p.start_jd <= refJd && refJd < p.end_jd);
+      if (!cur) break;
+      decorateDasha([cur], tz, refJd, lvl);
+      active.push({ lord: cur.lord, start: cur.start, end: cur.end, start_jd: cur.start_jd, end_jd: cur.end_jd, years: cur.years, level_name: cur.level_name });
+      periods = dashaChildrenRaw(cur.lord, cur.start_jd, cur.years, yearLen);
+    }
+    const bal = birthBalance(moonLon);
+    return { tree: mds, active, balance: { lord: bal.lord, elapsed_fraction: bal.frac, years_remaining: bal.rem },
+      year_length: yearLen, reference: Eph.fmtLocal(refJd, tz) };
+  }
+
+  /* ---------- ASHTAKAVARGA ---------- */
+  const BAV_TABLE = {
+    Sun: { Sun:[1,2,4,7,8,9,10,11], Moon:[3,6,10,11], Mars:[1,2,4,7,8,9,10,11], Mercury:[3,5,6,9,10,11,12], Jupiter:[5,6,9,11], Venus:[6,7,12], Saturn:[1,2,4,7,8,9,10,11], Lagna:[3,4,6,10,11,12] },
+    Moon: { Sun:[3,6,7,8,10,11], Moon:[1,3,6,7,10,11], Mars:[2,3,5,6,9,10,11], Mercury:[1,3,4,5,7,8,10,11], Jupiter:[1,4,7,8,10,11,12], Venus:[3,4,5,7,9,10,11], Saturn:[3,5,6,11], Lagna:[3,6,10,11] },
+    Mars: { Sun:[3,5,6,10,11], Moon:[3,6,11], Mars:[1,2,4,7,8,10,11], Mercury:[3,5,6,11], Jupiter:[6,10,11,12], Venus:[6,8,11,12], Saturn:[1,4,7,8,9,10,11], Lagna:[1,3,6,10,11] },
+    Mercury: { Sun:[5,6,9,11,12], Moon:[2,4,6,8,10,11], Mars:[1,2,4,7,8,9,10,11], Mercury:[1,3,5,6,9,10,11,12], Jupiter:[6,8,11,12], Venus:[1,2,3,4,5,8,9,11], Saturn:[1,2,4,7,8,9,10,11], Lagna:[1,2,4,6,8,10,11] },
+    Jupiter: { Sun:[1,2,3,4,7,8,9,10,11], Moon:[2,5,7,9,11], Mars:[1,2,4,7,8,10,11], Mercury:[1,2,4,5,6,9,10,11], Jupiter:[1,2,3,4,7,8,10,11], Venus:[2,5,6,9,10,11], Saturn:[3,5,6,12], Lagna:[1,2,4,5,6,7,9,10,11] },
+    Venus: { Sun:[8,11,12], Moon:[1,2,3,4,5,8,9,11,12], Mars:[3,5,6,9,11,12], Mercury:[3,5,6,9,11], Jupiter:[5,8,9,10,11], Venus:[1,2,3,4,5,8,9,10,11], Saturn:[3,4,5,8,9,10,11], Lagna:[1,2,3,4,5,8,9,11] },
+    Saturn: { Sun:[1,2,4,7,8,10,11], Moon:[3,6,11], Mars:[3,5,6,10,11,12], Mercury:[6,8,9,10,11,12], Jupiter:[5,6,11,12], Venus:[6,11,12], Saturn:[3,5,6,11], Lagna:[1,3,4,6,10,11] }
+  };
+
+  function computeAshtakavarga(positions, lagnaLon) {
+    const ref = { Lagna: signOf(lagnaLon) };
+    for (const p of SEVEN) ref[p] = signOf(positions[p].lon);
+    const bav = {}, bavTotals = {};
+    for (const p of SEVEN) {
+      const pts = new Array(12).fill(0);
+      for (const c in BAV_TABLE[p]) {
+        for (const h of BAV_TABLE[p][c]) pts[(ref[c] + h - 1) % 12] += 1;
+      }
+      bav[p] = pts;
+      bavTotals[p] = pts.reduce((a, b) => a + b, 0);
+    }
+    const sav = Array.from({ length: 12 }, (_, s) => SEVEN.reduce((sum, p) => sum + bav[p][s], 0));
+    return { signs: SIGNS, bav, sav, sav_total: sav.reduce((a, b) => a + b, 0), bav_totals: bavTotals };
+  }
+
+  /* ---------- SHADBALA ---------- */
+  const SAPTAVARGA = [1, 2, 3, 7, 9, 12, 30];
+  const REL_PTS = { 2: 20, 1: 15, 0: 10, "-1": 4, "-2": 2 };
+  const KALI_JD = 588465.5;
+  const weekdayLord = (jd) => VARA_LORDS[(Math.floor(jd + 1.5) % 7 + 7) % 7];
+
+  function drishtiValue(asp, dRaw) {
+    const d = mod360(dRaw);
+    let v = 0;
+    if (d < 30) v = 0;
+    else if (d < 60) v = (d - 30) / 2;
+    else if (d < 90) v = (d - 60) + 15;
+    else if (d < 120) v = (120 - d) / 2 + 30;
+    else if (d < 150) v = 150 - d;
+    else if (d < 180) v = (d - 150) * 2;
+    else if (d < 300) v = (300 - d) / 2;
+    if (asp === "Mars" && ((d >= 90 && d < 120) || (d >= 210 && d < 240))) v += 15;
+    else if (asp === "Jupiter" && ((d >= 120 && d < 150) || (d >= 240 && d < 270))) v += 30;
+    else if (asp === "Saturn" && ((d >= 60 && d < 90) || (d >= 270 && d < 300))) v += 45;
+    return v;
+  }
+
+  function gatiCheshta(p, spd) {
+    if (spd < 0) return [60, "Vakra (retrograde)"];
+    const r = spd / MEAN_MOTION[p];
+    if (r < 0.1) return [15, "Vikala (stationary)"];
+    if (r < 0.5) return [15, "Mandatara (very slow)"];
+    if (r < 0.9) return [30, "Manda (slow)"];
+    if (r <= 1.1) return [7.5, "Sama (mean)"];
+    if (r <= 1.5) return [45, "Chara (fast)"];
+    return [30, "Atichara (very fast)"];
+  }
+
+  function computeShadbala(positions, lagnaLon, mc, jd, panch) {
+    const d1Signs = {};
+    for (const p of PLANETS) d1Signs[p] = signOf(positions[p].lon);
+    const lagS = signOf(lagnaLon);
+    const elong = mod360(positions.Moon.lon - positions.Sun.lon);
+    const phi = elong > 180 ? 360 - elong : elong;
+    const waxing = elong < 180;
+    const { sunrise_jd: sr, sunset_jd: ss, next_sunrise_jd: nsr } = panch;
+    let dayStr = 30;
+    if (sr && ss) {
+      const noon = 0.5 * (sr + ss);
+      const x = ((jd - noon) % 1 + 1) % 1;
+      dayStr = 60 * (1 - 2 * Math.min(x, 1 - x));
+    }
+    let tribhaga = null;
+    if (sr && ss && nsr) {
+      if (jd >= sr && jd < ss) tribhaga = ["Mercury", "Sun", "Saturn"][Math.min(Math.floor((jd - sr) / ((ss - sr) / 3)), 2)];
+      else tribhaga = ["Moon", "Venus", "Mars"][Math.min(Math.floor((jd - ss) / ((nsr - ss) / 3)), 2)];
+    }
+    const days = (sr || jd) - KALI_JD;
+    const abda = weekdayLord(KALI_JD + Math.floor(days / 360) * 360);
+    const masa = weekdayLord(KALI_JD + Math.floor(days / 30) * 30);
+    const vara = panch.vara.lord, hora = panch.hora_lord;
+
+    const strongPt = { Sun: mc, Mars: mc, Jupiter: lagnaLon, Mercury: lagnaLon,
+      Moon: mod360(mc + 180), Venus: mod360(mc + 180), Saturn: mod360(lagnaLon + 180) };
+
+    const res = {};
+    for (const p of SEVEN) {
+      const lon = positions[p].lon, decl = positions[p].decl;
+      const [ds, dd] = DEBILITATION[p];
+      const uch = arcMin(lon, ds * 30 + dd) / 3;
+      let sapta = 0;
+      for (const n of SAPTAVARGA) {
+        const vs = vargaSign(lon, n);
+        const [ms, lo, hi] = MOOLATRIKONA[p];
+        const isMt = n === 1 ? (vs === ms && degInSign(lon) >= lo && degInSign(lon) < hi) : (vs === ms);
+        if (isMt) sapta += 45;
+        else if (OWN_SIGNS[p].includes(vs)) sapta += 30;
+        else sapta += REL_PTS[compoundRelation(p, SIGN_LORDS[vs], d1Signs)];
+      }
+      const d1Odd = signOf(lon) % 2 === 0, d9Odd = vargaSign(lon, 9) % 2 === 0;
+      const ojha = (p === "Moon" || p === "Venus") ? ((d1Odd ? 0 : 15) + (d9Odd ? 0 : 15)) : ((d1Odd ? 15 : 0) + (d9Odd ? 15 : 0));
+      const h = houseFrom(signOf(lon), lagS);
+      const ken = [1, 4, 7, 10].includes(h) ? 60 : [2, 5, 8, 11].includes(h) ? 30 : 15;
+      const part = Math.floor(degInSign(lon) / 10);
+      const drek = ["Sun", "Mars", "Jupiter"].includes(p) ? (part === 0 ? 15 : 0)
+        : ["Mercury", "Saturn"].includes(p) ? (part === 1 ? 15 : 0) : (part === 2 ? 15 : 0);
+      const sthana = uch + sapta + ojha + ken + drek;
+      const dig = (180 - arcMin(lon, strongPt[p])) / 3;
+      const natho = p === "Mercury" ? 60 : ["Sun", "Jupiter", "Venus"].includes(p) ? dayStr : 60 - dayStr;
+      let paksha = ["Jupiter", "Venus", "Mercury", "Moon"].includes(p) ? phi / 3 : 60 - phi / 3;
+      if (p === "Moon") paksha *= 2;
+      const trib = (p === "Jupiter" || p === tribhaga) ? 60 : 0;
+      const ab = p === abda ? 15 : 0, ma = p === masa ? 30 : 0, va = p === vara ? 45 : 0, ho = p === hora ? 60 : 0;
+      let ayana = (p === "Moon" || p === "Saturn") ? ((24 - decl) / 48) * 60
+        : p === "Mercury" ? ((24 + Math.abs(decl)) / 48) * 60 : ((24 + decl) / 48) * 60;
+      if (p === "Sun") ayana *= 2;
+      const kala = natho + paksha + trib + ab + ma + va + ho + ayana;
+      let cheshta, gati;
+      if (p === "Sun") { cheshta = ayana / 2; gati = "Sun: equals Ayana bala"; }
+      else if (p === "Moon") { cheshta = paksha / 2; gati = "Moon: equals Paksha bala"; }
+      else [cheshta, gati] = gatiCheshta(p, positions[p].speed);
+      const nais = NAISARGIKA_BALA[p];
+      let drikSum = 0;
+      for (const q of SEVEN) {
+        if (q === p) continue;
+        const v = drishtiValue(q, lon - positions[q].lon);
+        const ben = ["Jupiter", "Venus", "Mercury"].includes(q) || (q === "Moon" && waxing);
+        drikSum += ben ? v : -v;
+      }
+      const drik = drikSum / 4;
+      res[p] = { sthana, dig, kala, cheshta, gati, nais, drik };
+    }
+    // Graha Yuddha
+    const warP = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+    for (let i = 0; i < warP.length; i++) {
+      for (let j = i + 1; j < warP.length; j++) {
+        const a = warP[i], b = warP[j];
+        if (arcMin(positions[a].lon, positions[b].lon) < 1) {
+          const [w, l] = positions[a].decl >= positions[b].decl ? [a, b] : [b, a];
+          const diff = Math.abs((res[w].sthana + res[w].dig + res[w].kala) - (res[l].sthana + res[l].dig + res[l].kala));
+          res[w].kala += diff; res[l].kala -= diff;
+        }
+      }
+    }
+    const planetsOut = {};
+    for (const p of SEVEN) {
+      const r = res[p];
+      const tot = r.sthana + r.dig + r.kala + r.cheshta + r.nais + r.drik;
+      const rupas = tot / 60;
+      planetsOut[p] = {
+        total_virupas: tot, rupas, required_rupas: SHADBALA_REQUIRED[p],
+        ratio: rupas / SHADBALA_REQUIRED[p], gati: r.gati,
+        breakdown_rupas: { Sthana: r.sthana / 60, Dig: r.dig / 60, Kala: r.kala / 60,
+          Cheshta: r.cheshta / 60, Naisargika: r.nais / 60, Drik: r.drik / 60 }
+      };
+    }
+    const ranking = [...SEVEN].sort((a, b) => planetsOut[b].ratio - planetsOut[a].ratio);
+    return { planets: planetsOut, ranking, lords: { abda, masa, vara, hora, tribhaga } };
+  }
+
+  /* ---------- YOGAS ---------- */
+  const MAHAPURUSHA = { Mars: "Ruchaka", Mercury: "Bhadra", Jupiter: "Hamsa", Venus: "Malavya", Saturn: "Sasa" };
+
+  function lordships(lagS) {
+    const out = {};
+    for (const p of SEVEN) out[p] = [];
+    for (let h = 1; h <= 12; h++) out[SIGN_LORDS[(lagS + h - 1) % 12]].push(h);
+    return out;
+  }
+
+  function association(a, b, signs) {
+    if (a === b) return null;
+    if (signs[a] === signs[b]) return `conjunct in ${SIGNS[signs[a]]}`;
+    if (SIGN_LORDS[signs[a]] === b && SIGN_LORDS[signs[b]] === a) return `in sign exchange (parivartana) ${SIGNS[signs[a]]}↔${SIGNS[signs[b]]}`;
+    if (aspectsPlanet(a, b, signs) && aspectsPlanet(b, a, signs)) return "in mutual graha drishti";
+    return null;
+  }
+
+  function detectYogas(positions, lagnaLon) {
+    const signs = {}, hp = {};
+    const lag = signOf(lagnaLon);
+    for (const p of PLANETS) { signs[p] = signOf(positions[p].lon); hp[p] = houseFrom(signs[p], lag); }
+    const lords = {};
+    for (let h = 1; h <= 12; h++) lords[h] = SIGN_LORDS[(lag + h - 1) % 12];
+    const owns = lordships(lag);
+    const yogas = [];
+    const add = (name, category, planets, description, notes = []) => yogas.push({ name, category, planets, description, notes });
+    const caveats = (p) => {
+      const notes = [];
+      const dus = (owns[p] || []).filter((h) => [6, 8, 12].includes(h));
+      if (dus.length) notes.push(`${p} also owns dusthana house(s) ${dus.join(", ")}`);
+      if (dignity(p, positions[p].lon, signs) === "Debilitated") notes.push(`${p} is debilitated`);
+      if (p !== "Sun") {
+        const [cb, dist] = combustion(p, positions[p].lon, positions[p].speed, positions.Sun.lon);
+        if (cb) notes.push(`${p} is combust (${dist}° from Sun)`);
+      }
+      if ([6, 8, 12].includes(hp[p])) notes.push(`${p} is placed in house ${hp[p]} (dusthana)`);
+      return notes;
+    };
+
+    for (const p in MAHAPURUSHA) {
+      const s = signs[p];
+      if (OWN_SIGNS[p].includes(s) || s === EXALTATION[p][0]) {
+        const st = s === EXALTATION[p][0] ? "exalted" : "in own sign";
+        if ([1, 4, 7, 10].includes(hp[p])) {
+          add(`${MAHAPURUSHA[p]} Yoga`, "Pancha Mahapurusha", [p],
+            `${p} is ${st} in ${SIGNS[s]} in house ${hp[p]} (a kendra from Lagna).`, caveats(p));
+        } else if ([1, 4, 7, 10].includes(houseFrom(s, signs.Moon))) {
+          add(`${MAHAPURUSHA[p]} Yoga (from Moon)`, "Pancha Mahapurusha", [p],
+            `${p} is ${st} in ${SIGNS[s]}, in a kendra from the Moon (house ${hp[p]} from Lagna; weaker).`, caveats(p));
+        }
+      }
+    }
+    const hj = houseFrom(signs.Jupiter, signs.Moon);
+    if ([1, 4, 7, 10].includes(hj)) {
+      add("Gajakesari Yoga", "Lunar", ["Jupiter", "Moon"],
+        `Jupiter is in house ${hj} from the Moon (${SIGNS[signs.Jupiter]} from ${SIGNS[signs.Moon]}).`,
+        caveats("Jupiter").concat(caveats("Moon")));
+    }
+    for (const p of SEVEN) {
+      const k = owns[p].filter((h) => [4, 7, 10].includes(h));
+      const t = owns[p].filter((h) => [5, 9].includes(h));
+      if (k.length && t.length) {
+        add("Yogakaraka", "Raja Yoga", [p],
+          `${p} alone owns kendra ${k.join(", ")} and trikona ${t.join(", ")}, placed in house ${hp[p]} (${SIGNS[signs[p]]}).`, caveats(p));
+      }
+    }
+    let seen = new Set();
+    for (const kh of [1, 4, 7, 10]) {
+      for (const th of [1, 5, 9]) {
+        const a = lords[kh], b = lords[th];
+        if (a === b) continue;
+        const key = [a, b].sort().join("|");
+        if (seen.has(key)) continue;
+        const assoc = association(a, b, signs);
+        if (assoc) {
+          seen.add(key);
+          add("Raja Yoga", "Raja Yoga", [a, b],
+            `Kendra lord ${a} (lord of ${owns[a].join(", ")}) and trikona lord ${b} (lord of ${owns[b].join(", ")}) are ${assoc}.`,
+            caveats(a).concat(caveats(b)));
+        }
+      }
+    }
+    seen = new Set();
+    const wealth = [1, 2, 5, 9, 11];
+    for (const h1 of wealth) {
+      for (const h2 of wealth) {
+        if (h1 >= h2 || !([2, 11].includes(h1) || [2, 11].includes(h2))) continue;
+        const a = lords[h1], b = lords[h2];
+        if (a === b) continue;
+        const key = [a, b].sort().join("|");
+        if (seen.has(key)) continue;
+        const assoc = association(a, b, signs);
+        if (assoc) {
+          seen.add(key);
+          add("Dhana Yoga", "Dhana Yoga", [a, b],
+            `Lord of ${h1} (${a}) and lord of ${h2} (${b}) are ${assoc}.`, caveats(a).concat(caveats(b)));
+        }
+      }
+    }
+    for (const [h, name] of [[6, "Harsha"], [8, "Sarala"], [12, "Vimala"]]) {
+      const lord = lords[h];
+      if ([6, 8, 12].includes(hp[lord])) {
+        add(`Vipareeta Raja Yoga (${name})`, "Vipareeta Raja Yoga", [lord],
+          `Lord of ${h} (${lord}) is placed in house ${hp[lord]}, another dusthana.`,
+          caveats(lord).filter((n) => !n.includes("dusthana")));
+      }
+    }
+    if (signs.Sun === signs.Mercury) {
+      const [cb, dist] = combustion("Mercury", positions.Mercury.lon, positions.Mercury.speed, positions.Sun.lon);
+      add("Budha-Aditya Yoga", "Other", ["Sun", "Mercury"],
+        `Sun and Mercury are conjunct in ${SIGNS[signs.Sun]} (house ${hp.Sun}).`,
+        cb ? [`Mercury is combust (${dist}°) — the yoga is weakened`] : []);
+    }
+    if (signs.Moon === signs.Mars || (aspectsPlanet("Moon", "Mars", signs) && aspectsPlanet("Mars", "Moon", signs))) {
+      add("Chandra-Mangala Yoga", "Other", ["Moon", "Mars"],
+        `Moon and Mars are ${association("Moon", "Mars", signs) || "associated"}.`,
+        caveats("Moon").concat(caveats("Mars")));
+    }
+    for (const p of SEVEN) {
+      const nb = neechabhanga(p, positions, lag);
+      if (nb.length) add("Neechabhanga Raja Yoga", "Raja Yoga", [p],
+        `${p} is debilitated in ${SIGNS[signs[p]]} with cancellation: ${nb.join("; ")}.`, []);
+    }
+    const m = signs.Moon;
+    const flank = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn"].filter((p) => signs[p] === (m + 1) % 12 || signs[p] === (m + 11) % 12);
+    if (!flank.length) {
+      const kenL = SEVEN.filter((p) => p !== "Moon" && [1, 4, 7, 10].includes(hp[p]));
+      add("Kemadruma Yoga", "Afflictive", ["Moon"],
+        "No planet (excluding Sun and nodes) occupies the 2nd or 12th from the Moon.",
+        kenL.length ? [`Cancellation factor: ${kenL.join(", ")} in kendra from Lagna`] : ["No kendra occupants from Lagna to cancel it"]);
+    }
+    return yogas;
+  }
+
+  /* ---------- TRANSITS (GOCHARA) & SADE SATI ---------- */
+  const GOOD_FROM_MOON = { Sun:[3,6,10,11], Moon:[1,3,6,7,10,11], Mars:[3,6,11],
+    Mercury:[2,4,6,8,10,11], Jupiter:[2,5,7,9,11], Venus:[1,2,3,4,5,8,9,11,12],
+    Saturn:[3,6,11], Rahu:[3,6,11], Ketu:[3,6,11] };
+
+  function saturnIngresses(jdFrom, jdTo) {
+    const satS = (t) => signOf(Eph.bodyLongitude(t, "Saturn").lon);
+    const out = [];
+    let t = jdFrom, s0 = satS(t);
+    while (t < jdTo) {
+      const t2 = Math.min(t + 10, jdTo);
+      const s1 = satS(t2);
+      if (s1 !== s0) {
+        let a = t, b = t2;
+        for (let i = 0; i < 28; i++) { const m = 0.5 * (a + b); if (satS(m) === s0) a = m; else b = m; }
+        out.push({ jd: 0.5 * (a + b), from: s0, to: s1 });
+        s0 = s1;
+      }
+      t = t2;
+    }
+    return out;
+  }
+
+  function sadeSatiPeriods(moonSign, jdFrom, jdTo, tz) {
+    const targets = { [(moonSign + 11) % 12]: "Rising (12th from Moon)", [moonSign]: "Peak (over Moon)", [(moonSign + 1) % 12]: "Setting (2nd from Moon)" };
+    const ings = saturnIngresses(jdFrom, jdTo);
+    const segs = [];
+    let curS = signOf(Eph.bodyLongitude(jdFrom, "Saturn").lon), curStart = jdFrom;
+    for (const ing of ings) { segs.push([curStart, ing.jd, curS]); curStart = ing.jd; curS = ing.to; }
+    segs.push([curStart, jdTo, curS]);
+    const cycles = [];
+    for (const [a, b, s] of segs) {
+      if (!targets[s]) continue;
+      if (cycles.length && a - cycles[cycles.length - 1].end_jd < 730) {
+        cycles[cycles.length - 1].end_jd = b;
+        cycles[cycles.length - 1].phases.push({ phase: targets[s], start_jd: a, end_jd: b });
+      } else {
+        cycles.push({ start_jd: a, end_jd: b, phases: [{ phase: targets[s], start_jd: a, end_jd: b }] });
+      }
+    }
+    for (const c of cycles) {
+      c.start = Eph.fmtLocal(c.start_jd, tz); c.end = Eph.fmtLocal(c.end_jd, tz);
+      c.truncated_start = Math.abs(c.start_jd - jdFrom) < 1e-6;
+      c.truncated_end = Math.abs(c.end_jd - jdTo) < 1e-6;
+      for (const ph of c.phases) { ph.start = Eph.fmtLocal(ph.start_jd, tz); ph.end = Eph.fmtLocal(ph.end_jd, tz); }
+    }
+    return cycles;
+  }
+
+  function computeTransits(positions, lagnaLon, jdRef, tz, node, akv, birthJd) {
+    const moonS = signOf(positions.Moon.lon), lagS = signOf(lagnaLon);
+    const tpos = Eph.planetPositions(jdRef, node);
+    const tsigns = {};
+    for (const p of PLANETS) tsigns[p] = signOf(tpos[p].lon);
+    const rows = PLANETS.map((p) => {
+      const s = tsigns[p], hm = houseFrom(s, moonS), hl = houseFrom(s, lagS);
+      return {
+        planet: p, lon: tpos[p].lon, sign: SIGNS[s], sign_index: s, dms: fmtDms(tpos[p].lon),
+        retro: tpos[p].retro, dignity: dignity(p, tpos[p].lon, tsigns),
+        house_from_moon: hm, house_from_lagna: hl,
+        favourable_from_moon: GOOD_FROM_MOON[p].includes(hm),
+        sav: akv.sav[s], bav: akv.bav[p] ? akv.bav[p][s] : null
+      };
+    });
+    const satHM = houseFrom(tsigns.Saturn, moonS);
+    const phase = { 12: "Rising phase (Saturn 12th from natal Moon)", 1: "Peak phase (Saturn over natal Moon)", 2: "Setting phase (Saturn 2nd from natal Moon)" }[satHM] || null;
+    const other = satHM === 8 ? "Ashtama Shani: Saturn transits the 8th from natal Moon"
+      : satHM === 4 ? "Kantaka/Ardhashtama Shani: Saturn transits the 4th from natal Moon"
+      : (satHM === 7 || satHM === 10) ? `Kantaka Shani: Saturn transits house ${satHM} from natal Moon` : null;
+    const cycles = sadeSatiPeriods(moonS, birthJd, birthJd + 100 * 365.2425, tz);
+    return { moment: Eph.fmtLocal(jdRef, tz), jd: jdRef, rows, natal_moon_sign: SIGNS[moonS],
+      natal_lagna_sign: SIGNS[lagS], sade_sati: { active: phase != null, phase, saturn_from_moon: satHM, other_saturn: other, cycles } };
+  }
+
+  /* ---------- MAIN CHART ASSEMBLER ---------- */
+  const ord = (n) => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")}`;
+
+  function interpretPlanet(p, r, owns) {
+    const parts = [`${p} occupies ${r.sign} (${r.sign_skt}) at ${r.dms} in the ${ord(r.house)} house, nakshatra ${r.nakshatra} pada ${r.pada}.`];
+    if (["Exalted", "Moolatrikona", "Own"].includes(r.dignity)) parts.push(`Dignity: ${r.dignity} — strong independent resource.`);
+    else if (r.dignity === "Debilitated") parts.push("Dignity: Debilitated." + (r.neechabhanga.length ? " Cancellation: " + r.neechabhanga.join("; ") + "." : " No classical cancellation met."));
+    else parts.push(`Dignity: in a ${r.dignity.toLowerCase()}'s sign (lord ${r.sign_lord}).`);
+    if (owns.length) parts.push(`Lord of house(s) ${owns.join(", ")}.`);
+    if (r.retro && p !== "Rahu" && p !== "Ketu") parts.push("Retrograde.");
+    if (r.combust) parts.push(`Combust (${r.sun_distance}° from Sun).`);
+    if ([6, 8, 12].includes(r.house)) parts.push(`Placed in dusthana house ${r.house}.`);
+    parts.push(`Graha drishti on houses ${r.aspect_houses.join(", ")}.`);
+    return parts.join(" ");
+  }
+
+  function computeChart(raw) {
+    const [y, mo, d] = raw.date.split("-").map(Number);
+    const tp = raw.time.split(":").map(Number);
+    const lat = Number(raw.lat), lon = Number(raw.lon), tz = Number(raw.tz);
+    const node = raw.node === "true" ? "true" : "mean";
+    const houseSystem = raw.house_system === "sripati" ? "sripati" : "whole";
+    const yearLenKey = YEAR_LENGTHS[raw.year_length] ? raw.year_length : "365.2425";
+    const jd = Eph.localToJdUt(y, mo, d, tp[0] || 0, tp[1] || 0, tp[2] || 0, tz);
+    const positions = Eph.planetPositions(jd, node);
+    const { lagna: lagnaLon, mc } = Eph.lagnaAndMc(jd, lat, lon);
+    const lagS = signOf(lagnaLon);
+    const signs = {};
+    for (const p of PLANETS) signs[p] = signOf(positions[p].lon);
+    const sripati = sripatiHouses(lagnaLon, mc);
+    const owns = lordships(lagS);
+    const panch = computePanchanga(jd, lat, lon, tz);
+
+    const rows = PLANETS.map((p) => {
+      const v = positions[p], s = signs[p], nk = nakshatraInfo(v.lon);
+      const [cb, dist] = combustion(p, v.lon, v.speed, positions.Sun.lon);
+      const asp = grahaDrishtiSigns(p, s);
+      const row = {
+        planet: p, abbr: ABBR[p], lon: v.lon, sign_index: s, sign: SIGNS[s], sign_skt: SIGNS_SKT[s],
+        dms: fmtDms(v.lon), speed: v.speed, retro: v.retro, nakshatra: nk.name, pada: nk.pada,
+        house: houseFrom(s, lagS), sripati_house: sripatiHouseOf(v.lon, sripati),
+        dignity: dignity(p, v.lon, signs), sign_lord: SIGN_LORDS[s], combust: cb, sun_distance: dist,
+        aspect_houses: asp.map((a) => houseFrom(a, lagS)),
+        rashi_drishti: rashiDrishtiSigns(s).map((a) => SIGNS[a]),
+        neechabhanga: neechabhanga(p, positions, lagS), owns: owns[p] || []
+      };
+      row.interpretation = interpretPlanet(p, row, row.owns);
+      return row;
+    });
+
+    const lagNak = nakshatraInfo(lagnaLon);
+    const lagna = { lon: lagnaLon, sign: SIGNS[lagS], sign_skt: SIGNS_SKT[lagS], sign_index: lagS,
+      dms: fmtDms(lagnaLon), lord: SIGN_LORDS[lagS], nakshatra: lagNak.name, pada: lagNak.pada,
+      mc, mc_dms: `${SIGNS[signOf(mc)]} ${fmtDms(mc)}` };
+
+    const vargas = {};
+    for (const n of [1, 9, 10, 7]) {
+      const pls = {};
+      for (const p of PLANETS) {
+        const vl = vargaLongitude(positions[p].lon, n);
+        pls[p] = { sign: vargaSign(positions[p].lon, n), deg: fmtDms(vl), retro: positions[p].retro,
+          dignity: dignity(p, vl, null, false) };
+      }
+      vargas[`D${n}`] = { name: VARGA_NAMES[n], lagna: vargaSign(lagnaLon, n), planets: pls };
+    }
+
+    let jdRef = Eph.nowJdUt();
+    if (raw.transit) {
+      const [td, tt] = raw.transit.replace("T", " ").split(" ");
+      const [ty, tmo, tdd] = td.split("-").map(Number);
+      const ttp = (tt || "00:00:00").split(":").map(Number);
+      jdRef = Eph.localToJdUt(ty, tmo, tdd, ttp[0] || 0, ttp[1] || 0, ttp[2] || 0, tz);
+    }
+
+    const akv = computeAshtakavarga(positions, lagnaLon);
+    const shad = computeShadbala(positions, lagnaLon, mc, jd, panch);
+    const dasha = buildDasha(positions.Moon.lon, jd, tz, jdRef, YEAR_LENGTHS[yearLenKey]);
+    const yogas = detectYogas(positions, lagnaLon);
+    const transits = computeTransits(positions, lagnaLon, jdRef, tz, node, akv, jd);
+    const karakas = [...SEVEN].sort((a, b) => degInSign(positions[b].lon) - degInSign(positions[a].lon))
+      .map((p, i) => ({ karaka: KARAKA_NAMES[i], planet: p, deg: fmtDms(positions[p].lon) }));
+
+    const aya = Eph.ayanamsa(jd);
+    return {
+      input: { name: raw.name || "Native", lat, lon, tz, node, house_system: houseSystem, year_length: yearLenKey },
+      meta: { jd_ut: jd, ayanamsa_name: Eph.AYANAMSA_NAME, ayanamsa: aya, ayanamsa_dms: fmtDms(aya, false),
+        ephemeris: Eph.EPHEMERIS_DESC, node_type: node === "true" ? "True node" : "Mean node",
+        house_system: houseSystem === "sripati" ? "Sripati Bhava Chalit" : "Whole Sign (Rashi = Bhava)",
+        local_time: Eph.fmtLocal(jd, tz) },
+      lagna, planets: rows, panchanga: panch,
+      moon_sign: { sign: SIGNS[signs.Moon], sign_skt: SIGNS_SKT[signs.Moon], lord: SIGN_LORDS[signs.Moon] },
+      houses: {
+        whole: wholeSignHouses(lagnaLon),
+        sripati: sripati.map((h) => ({
+          house: h.house, start_str: `${SIGNS[signOf(h.start)]} ${fmtDms(h.start)}`,
+          mid_str: `${SIGNS[signOf(h.mid)]} ${fmtDms(h.mid)}`,
+          occupants: rows.filter((r) => r.sripati_house === h.house).map((r) => r.planet)
+        }))
+      },
+      vargas, dasha, ashtakavarga: akv, shadbala: shad, yogas, transits, karakas
+    };
+  }
+
+  window.VedicEngine = { computeChart, dashaChildren };
+})();
+
+
+/* SVG renderers for South Indian and North Indian charts.
+ * spec = { title, lagna: signIndex(0-11), items: [{label, sign, cls}], cellNote: {sign: text} }
+ */
+(function () {
+  const SIGN_ABBR = ["Ar", "Ta", "Ge", "Cn", "Le", "Vi", "Li", "Sc", "Sg", "Cp", "Aq", "Pi"];
+  const NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function groupBySign(items) {
+    const m = {};
+    for (const it of items) (m[it.sign] = m[it.sign] || []).push(it);
+    return m;
+  }
+
+  function stackText(svg, items, cx, cy, maxPerRow, fontSize) {
+    const rows = [];
+    for (let i = 0; i < items.length; i += maxPerRow) rows.push(items.slice(i, i + maxPerRow));
+    const lh = fontSize + 3;
+    const y0 = cy - ((rows.length - 1) * lh) / 2;
+    rows.forEach((row, r) => {
+      const t = el("text", { x: cx, y: y0 + r * lh, "text-anchor": "middle",
+        "dominant-baseline": "middle", "font-size": fontSize });
+      row.forEach((it, i) => {
+        const span = el("tspan", { class: it.cls || "pl" }, (i ? " " : "") + it.label);
+        t.appendChild(span);
+      });
+      svg.appendChild(t);
+    });
+  }
+
+  // South Indian: signs fixed. [row, col] for each sign index
+  const SOUTH_POS = [[0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [3, 0], [2, 0], [1, 0], [0, 0]];
+
+  function south(spec) {
+    const S = 360, c = S / 4;
+    const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, class: "chart" });
+    svg.appendChild(el("rect", { x: 0, y: 0, width: S, height: S, fill: "#141b2a", stroke: "#3a4766" }));
+    const by = groupBySign(spec.items);
+    for (let s = 0; s < 12; s++) {
+      const [r, col] = SOUTH_POS[s];
+      const x = col * c, y = r * c;
+      svg.appendChild(el("rect", { x, y, width: c, height: c, fill: s === spec.lagna ? "#22304a" : "none", stroke: "#3a4766" }));
+      svg.appendChild(el("text", { x: x + 5, y: y + 13, "font-size": 10, fill: "#6f7b96" }, SIGN_ABBR[s]));
+      if (s === spec.lagna) {
+        svg.appendChild(el("line", { x1: x, y1: y + 18, x2: x + 18, y2: y, stroke: "#e8b04b", "stroke-width": 2 }));
+        svg.appendChild(el("text", { x: x + c - 6, y: y + 13, "font-size": 10, fill: "#e8b04b", "text-anchor": "end" }, "Asc"));
+      }
+      if (spec.cellNote && spec.cellNote[s] !== undefined) {
+        svg.appendChild(el("text", { x: x + c - 6, y: y + c - 7, "font-size": 11, fill: "#5fa8e8", "text-anchor": "end" }, spec.cellNote[s]));
+      }
+      const items = by[s] || [];
+      stackText(svg, items, x + c / 2, y + c / 2 + 4, 3, items.length > 6 ? 10 : 12);
+    }
+    svg.appendChild(el("rect", { x: c, y: c, width: 2 * c, height: 2 * c, fill: "#10161f", stroke: "#3a4766" }));
+    svg.appendChild(el("text", { x: S / 2, y: S / 2 - 8, "text-anchor": "middle", "font-size": 16, fill: "#e8b04b" }, spec.title || ""));
+    if (spec.subtitle) svg.appendChild(el("text", { x: S / 2, y: S / 2 + 14, "text-anchor": "middle", "font-size": 11, fill: "#8d97ad" }, spec.subtitle));
+    return svg;
+  }
+
+  // North Indian: houses fixed, signs rotate. Text anchor per house (for S=360).
+  function north(spec) {
+    const S = 360, h = S / 2, q = S / 4;
+    const svg = el("svg", { viewBox: `0 0 ${S} ${S}`, class: "chart" });
+    svg.appendChild(el("rect", { x: 0, y: 0, width: S, height: S, fill: "#141b2a", stroke: "#3a4766" }));
+    const st = { stroke: "#3a4766", "stroke-width": 1.2 };
+    svg.appendChild(el("line", { x1: 0, y1: 0, x2: S, y2: S, ...st }));
+    svg.appendChild(el("line", { x1: S, y1: 0, x2: 0, y2: S, ...st }));
+    svg.appendChild(el("polygon", { points: `${h},0 ${S},${h} ${h},${S} 0,${h}`, fill: "none", ...st }));
+    const centers = [null, [h, q], [q, q / 2.2], [q / 2.2, q], [q, h], [q / 2.2, 3 * q], [q, S - q / 2.2],
+      [h, 3 * q], [3 * q, S - q / 2.2], [S - q / 2.2, 3 * q], [3 * q, h], [S - q / 2.2, q], [3 * q, q / 2.2]];
+    // sign-number positions: near the inner vertex of each house
+    const numPos = [null, [h, h - 18], [q, q - 22], [q - 22, q], [h - 18, h], [q - 22, 3 * q], [q, 3 * q + 22],
+      [h, h + 22], [3 * q, 3 * q + 22], [3 * q + 22, 3 * q], [h + 18, h], [3 * q + 22, q], [3 * q, q - 22]];
+    const by = groupBySign(spec.items);
+    for (let house = 1; house <= 12; house++) {
+      const sign = (spec.lagna + house - 1) % 12;
+      const [nx, ny] = numPos[house];
+      svg.appendChild(el("text", { x: nx, y: ny, "text-anchor": "middle", "dominant-baseline": "middle",
+        "font-size": 10, fill: house === 1 ? "#e8b04b" : "#6f7b96" }, String(sign + 1)));
+      const [cx, cy] = centers[house];
+      const items = by[sign] || [];
+      const diamond = [1, 4, 7, 10].includes(house);
+      stackText(svg, items, cx, cy, diamond ? 3 : 2, items.length > 4 ? 10 : 11.5);
+      if (spec.cellNote && spec.cellNote[sign] !== undefined) {
+        svg.appendChild(el("text", { x: cx, y: cy + (diamond ? 34 : 22), "text-anchor": "middle", "font-size": 10, fill: "#5fa8e8" }, spec.cellNote[sign]));
+      }
+    }
+    if (spec.title) svg.appendChild(el("text", { x: 6, y: S - 8, "font-size": 11, fill: "#e8b04b" }, spec.title));
+    return svg;
+  }
+
+  window.VedicCharts = { south, north, SIGN_ABBR };
+})();
+
+
+/* Multi-tab Parashari & Jaimini Dashboard UI */
+(function () {
+  const ABBR = {
+    Sun: "Su", Moon: "Mo", Mars: "Ma", Mercury: "Me", Jupiter: "Ju",
+    Venus: "Ve", Saturn: "Sa", Rahu: "Ra", Ketu: "Ke"
+  };
+  const SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
+  const SHAD_PARTS = [
+    { key: "Sthana", color: "#5fa8e8" },
+    { key: "Dig", color: "#4cc38a" },
+    { key: "Kala", color: "#e8b04b" },
+    { key: "Cheshta", color: "#b388eb" },
+    { key: "Naisargika", color: "#f28482" },
+    { key: "Drik", color: "#ff9f5a" }
+  ];
+
+  let state = {
+    data: null,
+    chartStyle: "south",
+    houseSystem: "whole",
+    activeTab: "basics",
+    transitRef: "moon",
+    bavPlanet: "Sun"
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function setStatus(msg, isErr) {
+    const el = $("#status");
+    el.textContent = msg;
+    el.className = "status" + (isErr ? " err" : "");
+  }
+
+  function formPayload() {
+    const fd = new FormData($("#birthForm"));
+    const obj = Object.fromEntries(fd.entries());
+    obj.house_system = state.houseSystem;
+    return obj;
+  }
+
+  async function calculate() {
+    setStatus("Calculating…");
+    try {
+      let json;
+      if (window.VedicEngine) {
+        json = window.VedicEngine.computeChart(formPayload());
+      } else {
+        const res = await fetch("/api/chart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formPayload())
+        });
+        json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Calculation failed");
+      }
+      state.data = json;
+      setStatus(`Ready · ${json.meta.ayanamsa_name} (${json.meta.ayanamsa_dms})`);
+      renderAll();
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  }
+
+  function renderChartSVG(spec) {
+    return state.chartStyle === "north"
+      ? window.VedicCharts.north(spec)
+      : window.VedicCharts.south(spec);
+  }
+
+  function badgeClass(dg) {
+    return "badge d-" + dg.replace(/\s+/g, "");
+  }
+
+  function renderAll() {
+    if (!state.data) return;
+    renderBasics();
+    renderVargas();
+    renderDasha();
+    renderStrength();
+    renderYogasTransits();
+  }
+
+  /* ---------- TAB 1: BASICS & PANCHANGA ---------- */
+  function renderBasics() {
+    const d = state.data;
+    const p = d.panchanga;
+    const isSripati = state.houseSystem === "sripati";
+    const root = $("#tab-basics");
+
+    const rowsHtml = d.planets.map((r) => {
+      const h = isSripati ? r.sripati_house : r.house;
+      const flags = [];
+      if (r.retro && r.planet !== "Rahu" && r.planet !== "Ketu") flags.push("Retro");
+      if (r.combust) flags.push(`Combust (${r.sun_distance}°)`);
+      if (r.neechabhanga.length) flags.push("Neechabhanga");
+      return `<tr>
+        <td><b>${esc(r.planet)}</b> <span class="muted">(${r.abbr})</span></td>
+        <td>${esc(r.sign)} <span class="muted">${esc(r.sign_skt)}</span></td>
+        <td class="num">${esc(r.dms)}</td>
+        <td>${esc(r.nakshatra)} <span class="muted">P${r.pada}</span></td>
+        <td class="num">${h}${isSripati && r.sripati_house !== r.house ? ` <span class="muted">(WS ${r.house})</span>` : ""}</td>
+        <td><span class="${badgeClass(r.dignity)}">${esc(r.dignity)}</span></td>
+        <td>${flags.length ? `<span class="flag">${esc(flags.join(", "))}</span>` : "<span class='muted'>—</span>"}</td>
+        <td>${r.aspect_houses.join(", ")}</td>
+        <td class="muted">${r.rashi_drishti.map(s => s.slice(0, 2)).join(", ")}</td>
+      </tr>`;
+    }).join("");
+
+    const karakaHtml = d.karakas.map((k) =>
+      `<tr><td>${esc(k.karaka)}</td><td><b>${esc(k.planet)}</b></td><td class="num">${esc(k.deg)}</td></tr>`
+    ).join("");
+
+    const interpHtml = d.planets.map((r) => `<li><b>${esc(r.planet)}:</b> ${esc(r.interpretation)}</li>`).join("");
+
+    let sripatiHtml = "";
+    if (isSripati) {
+      const shRows = d.houses.sripati.map((h) =>
+        `<tr><td class="num">${h.house}</td><td>${esc(h.start_str)}</td><td>${esc(h.mid_str)}</td><td>${esc(h.occupants.join(", ") || "—")}</td></tr>`
+      ).join("");
+      sripatiHtml = `<div class="card"><h3>Sripati Bhava Chalit Cusps</h3>
+        <table><thead><tr><th class="num">Bhava</th><th>Sandhi (Start)</th><th>Madhya (Midpoint)</th><th>Occupants</th></tr></thead>
+        <tbody>${shRows}</tbody></table></div>`;
+    }
+
+    root.innerHTML = `
+      <div class="grid g2">
+        <div class="card">
+          <h3>Chart Baseline</h3>
+          <dl class="kv">
+            <dt>Native</dt><dd><b>${esc(d.input.name)}</b> · ${esc(d.meta.local_time)} (UTC${d.input.tz >= 0 ? "+" : ""}${d.input.tz})</dd>
+            <dt>Coordinates</dt><dd>${d.input.lat.toFixed(4)}°N, ${d.input.lon.toFixed(4)}°E</dd>
+            <dt>Ayanamsa</dt><dd>${esc(d.meta.ayanamsa_name)} — ${esc(d.meta.ayanamsa_dms)}</dd>
+            <dt>House System</dt><dd>${esc(d.meta.house_system)}</dd>
+            <dt>Nodes / Ephemeris</dt><dd>${esc(d.meta.node_type)} · ${esc(d.meta.ephemeris)}</dd>
+            <dt>Lagna (Ascendant)</dt><dd><b>${esc(d.lagna.sign)}</b> (${esc(d.lagna.sign_skt)}) ${esc(d.lagna.dms)} · ${esc(d.lagna.nakshatra)} Pada ${d.lagna.pada} · Lord ${esc(d.lagna.lord)}</dd>
+            <dt>Janma Rashi (Moon)</dt><dd><b>${esc(d.moon_sign.sign)}</b> (${esc(d.moon_sign.sign_skt)}) · Lord ${esc(d.moon_sign.lord)}</dd>
+            <dt>Midheaven (MC)</dt><dd>${esc(d.lagna.mc_dms)}</dd>
+          </dl>
+        </div>
+
+        <div class="card">
+          <h3>Panchanga</h3>
+          <dl class="kv">
+            <dt>Tithi</dt><dd><b>${esc(p.tithi.paksha)} ${esc(p.tithi.name)}</b> (#${p.tithi.index}) <br><small>${esc(p.tithi.start)} → ${esc(p.tithi.end)}</small></dd>
+            <dt>Vara (Weekday)</dt><dd><b>${esc(p.vara.name)}</b> (Lord: ${esc(p.vara.lord)}) · Hora: ${esc(p.hora_lord || "—")}</dd>
+            <dt>Nakshatra</dt><dd><b>${esc(p.nakshatra.name)}</b> Pada ${p.nakshatra.pada} (Lord: ${esc(p.nakshatra.lord)})<br><small>${esc(p.nakshatra.start)} → ${esc(p.nakshatra.end)}</small></dd>
+            <dt>Yoga</dt><dd><b>${esc(p.yoga.name)}</b> (#${p.yoga.index})<br><small>${esc(p.yoga.start)} → ${esc(p.yoga.end)}</small></dd>
+            <dt>Karana</dt><dd><b>${esc(p.karana.name)}</b> (#${p.karana.index})<br><small>${esc(p.karana.start)} → ${esc(p.karana.end)}</small></dd>
+            <dt>Sunrise / Sunset</dt><dd>${esc(p.sunrise || "—")} &nbsp;/&nbsp; ${esc(p.sunset || "—")}<br><small>${esc(p.rise_method)}</small></dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Planetary Longitudes, Dignities &amp; Aspects</h3>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Graha</th><th>Rashi</th><th class="num">Degree</th><th>Nakshatra</th>
+            <th class="num">${isSripati ? "Sripati" : "House"}</th><th>Parashari Dignity</th>
+            <th>Conditions</th><th>Graha Drishti (Houses)</th><th>Rashi Drishti</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        </div>
+      </div>
+
+      ${sripatiHtml}
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>Jaimini Chara Karakas (7-Planet Scheme)</h3>
+          <table><thead><tr><th>Karaka</th><th>Planet</th><th class="num">Degree in Sign</th></tr></thead>
+          <tbody>${karakaHtml}</tbody></table>
+        </div>
+        <div class="card">
+          <h3>Dynamic Planetary Evaluation</h3>
+          <ul class="interp">${interpHtml}</ul>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------- TAB 2: DIVISIONAL CHARTS (VARGAS) ---------- */
+  function renderVargas() {
+    const d = state.data;
+    const root = $("#tab-vargas");
+    root.innerHTML = `<div class="grid g4" id="vargaGrid"></div>`;
+    const grid = $("#vargaGrid");
+
+    const order = ["D1", "D9", "D10", "D7"];
+    order.forEach((code) => {
+      const v = d.vargas[code];
+      const items = Object.entries(v.planets).map(([p, info]) => ({
+        label: ABBR[p] + (info.retro && p !== "Rahu" && p !== "Ketu" ? "(R)" : ""),
+        sign: info.sign,
+        cls: info.retro && p !== "Rahu" && p !== "Ketu" ? "pl-retro" : "pl"
+      }));
+
+      const card = document.createElement("div");
+      card.className = "card chart-wrap";
+      card.innerHTML = `<div class="chart-title">${code} — ${esc(v.name)}</div>`;
+      card.appendChild(renderChartSVG({
+        title: code,
+        subtitle: v.name,
+        lagna: v.lagna,
+        items
+      }));
+
+      const trows = Object.entries(v.planets).map(([p, info]) =>
+        `<tr><td>${esc(p)}</td><td>${window.VedicCharts.SIGN_ABBR[info.sign]}</td>
+         <td class="num">${esc(info.deg)}</td><td><span class="${badgeClass(info.dignity)}">${esc(info.dignity)}</span></td></tr>`
+      ).join("");
+      const det = document.createElement("details");
+      det.style.marginTop = "10px";
+      det.innerHTML = `<summary style="cursor:pointer;color:var(--muted);font-size:12px">Show ${code} planet table</summary>
+        <table style="margin-top:6px"><thead><tr><th>Planet</th><th>Sign</th><th class="num">Deg</th><th>Dignity</th></tr></thead>
+        <tbody>${trows}</tbody></table>`;
+      card.appendChild(det);
+      grid.appendChild(card);
+    });
+  }
+
+  /* ---------- TAB 3: VIMSHOTTARI DASHA (5-LEVEL DRILL-DOWN) ---------- */
+  function renderDasha() {
+    const d = state.data;
+    const ds = d.dasha;
+    const root = $("#tab-dasha");
+
+    const activeHtml = ds.active.map((a) => `
+      <div class="step">
+        <small>${esc(a.level_name)}</small><br>
+        <b>${esc(a.lord)}</b><br>
+        <small>${esc(a.start)} → ${esc(a.end)}</small>
+      </div>
+    `).join("");
+
+    root.innerHTML = `
+      <div class="card">
+        <h3>Current Active Period <small>(at ${esc(ds.reference)} · ${ds.year_length} days/yr)</small></h3>
+        <div class="active-path">${activeHtml || "<span class='muted'>Reference date outside 120-year cycle.</span>"}</div>
+        <p class="muted" style="margin:10px 0 0;font-size:12px">
+          Birth balance: <b>${esc(ds.balance.lord)}</b> — ${ds.balance.years_remaining.toFixed(3)} years remaining
+          (${(ds.balance.elapsed_fraction * 100).toFixed(2)}% elapsed in Moon nakshatra).
+          Click any row to expand through Mahadasha → Antardasha → Pratyantardasha → Sookshma → Prana.
+        </p>
+      </div>
+      <div class="card">
+        <h3>5-Level Vimshottari Hierarchy</h3>
+        <table class="dasha-table">
+          <thead><tr><th>Period (Level)</th><th>Start</th><th>End</th><th class="num">Duration</th></tr></thead>
+          <tbody id="dashaBody"></tbody>
+        </table>
+      </div>
+    `;
+
+    const tbody = $("#dashaBody");
+    ds.tree.forEach((md) => tbody.appendChild(makeDashaRow(md, 0, [md.lord])));
+  }
+
+  function fmtDuration(years) {
+    if (years >= 1) return years.toFixed(2) + " yr";
+    const days = years * state.data.dasha.year_length;
+    if (days >= 1) return days.toFixed(1) + " d";
+    return (days * 24).toFixed(1) + " hr";
+  }
+
+  function makeDashaRow(node, level, trail) {
+    const tr = document.createElement("tr");
+    tr.className = `lvl${level}` + (node.active ? " active" : "");
+    const canExpand = level < 4;
+    const pad = level * 20;
+    tr.innerHTML = `
+      <td style="padding-left:${8 + pad}px">
+        <span class="toggle">${canExpand ? "▸" : "•"}</span>
+        ${esc(trail.join(" / "))} <small class="muted">(${esc(node.level_name)})</small>
+      </td>
+      <td>${esc(node.start)}</td>
+      <td>${esc(node.end)}</td>
+      <td class="num">${fmtDuration(node.years)}</td>
+    `;
+    let open = false;
+    let childRows = [];
+
+    if (canExpand) {
+      tr.style.cursor = "pointer";
+      tr.addEventListener("click", async () => {
+        const tog = tr.querySelector(".toggle");
+        if (open) {
+          removeDescendants(childRows);
+          childRows = [];
+          open = false;
+          tog.textContent = "▸";
+          return;
+        }
+        tog.textContent = "…";
+        let kids = node.children;
+        if (!kids) {
+          if (window.VedicEngine) {
+            kids = window.VedicEngine.dashaChildren(
+              node.lord, node.start_jd, node.years,
+              state.data.input.year_length, state.data.input.tz,
+              state.data.transits.jd, level + 1
+            );
+          } else {
+            const res = await fetch("/api/dasha/children", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                lord: node.lord,
+                start_jd: node.start_jd,
+                years: node.years,
+                year_length: state.data.input.year_length,
+                tz: state.data.input.tz,
+                ref_jd: state.data.transits.jd,
+                level: level + 1
+              })
+            });
+            kids = await res.json();
+          }
+          node.children = kids;
+        }
+        let anchor = tr;
+        childRows = kids.map((k) => {
+          const r = makeDashaRow(k, level + 1, trail.concat(k.lord));
+          anchor.after(r);
+          anchor = r;
+          return r;
+        });
+        tr._childRows = childRows;
+        open = true;
+        tog.textContent = "▾";
+      });
+    }
+    return tr;
+  }
+
+  function removeDescendants(rows) {
+    for (const r of rows) {
+      if (r._childRows) removeDescendants(r._childRows);
+      r.remove();
+    }
+  }
+
+  /* ---------- TAB 4: SHADBALA & ASHTAKAVARGA ---------- */
+  function renderStrength() {
+    const d = state.data;
+    const sh = d.shadbala;
+    const ak = d.ashtakavarga;
+    const root = $("#tab-strength");
+
+    const shadRows = SEVEN.map((p) => {
+      const r = sh.planets[p];
+      const b = r.breakdown_rupas;
+      const ok = r.ratio >= 1.0;
+      return `<tr>
+        <td><b>${p}</b></td>
+        <td class="num">${b.Sthana.toFixed(2)}</td>
+        <td class="num">${b.Dig.toFixed(2)}</td>
+        <td class="num">${b.Kala.toFixed(2)}</td>
+        <td class="num">${b.Cheshta.toFixed(2)}</td>
+        <td class="num">${b.Naisargika.toFixed(2)}</td>
+        <td class="num">${b.Drik.toFixed(2)}</td>
+        <td class="num"><b>${r.rupas.toFixed(2)}</b></td>
+        <td class="num muted">${r.required_rupas.toFixed(1)}</td>
+        <td class="num ${ok ? "sav-hi" : "sav-lo"}">${(r.ratio * 100).toFixed(0)}%</td>
+        <td class="muted">${esc(r.gati)}</td>
+      </tr>`;
+    }).join("");
+
+    const signHeaders = ak.signs.map((s) => `<th class="num">${s.slice(0, 3)}</th>`).join("");
+    const bavRows = SEVEN.map((p) => {
+      const cells = ak.bav[p].map((v) =>
+        `<td class="num ${v >= 5 ? "sav-hi" : v <= 2 ? "sav-lo" : ""}">${v}</td>`
+      ).join("");
+      return `<tr><td><b>${p}</b></td>${cells}<td class="num"><b>${ak.bav_totals[p]}</b></td></tr>`;
+    }).join("");
+    const savCells = ak.sav.map((v) =>
+      `<td class="num ${v >= 30 ? "sav-hi" : v < 25 ? "sav-lo" : ""}"><b>${v}</b></td>`
+    ).join("");
+
+    root.innerHTML = `
+      <div class="card">
+        <h3>Shadbala Rupa Breakdown</h3>
+        <div class="legend" style="margin-bottom:8px">
+          ${SHAD_PARTS.map(x => `<span><i style="background:${x.color}"></i>${x.key}</span>`).join("")}
+          <span><i style="background:#ffffff;border:1px dashed #888"></i>Minimum Required (Rupas)</span>
+        </div>
+        <div class="bar-wrap" id="shadChart"></div>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table>
+            <thead><tr>
+              <th>Planet</th><th class="num">Sthana</th><th class="num">Dig</th><th class="num">Kala</th>
+              <th class="num">Cheshta</th><th class="num">Naisargika</th><th class="num">Drik</th>
+              <th class="num">Total (Rupa)</th><th class="num">Req</th><th class="num">Ratio</th><th>Motion</th>
+            </tr></thead>
+            <tbody>${shadRows}</tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">
+          Kala lords — Abda: ${esc(sh.lords.abda)}, Masa: ${esc(sh.lords.masa)}, Vara: ${esc(sh.lords.vara)},
+          Hora: ${esc(sh.lords.hora || "—")}, Tribhaga: ${esc(sh.lords.tribhaga || "—")}.
+          Ranking by required ratio: ${sh.ranking.join(" > ")}.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Sarvashtakavarga (SAV) &amp; Bhinnashtakavarga (BAV) Grid</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Planet</th>${signHeaders}<th class="num">Total</th></tr></thead>
+            <tbody>
+              ${bavRows}
+              <tr style="border-top:2px solid var(--accent)"><td><b>SAV</b></td>${savCells}<td class="num"><b>${ak.sav_total}</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>SAV Chart Overlay</h3>
+        <div class="chart-wrap" id="savChartWrap"></div>
+      </div>
+    `;
+
+    $("#shadChart").appendChild(buildShadbalaSVG(sh));
+
+    const savNotes = {};
+    ak.sav.forEach((v, i) => { savNotes[i] = String(v); });
+    const natalItems = d.planets.map((r) => ({ label: r.abbr, sign: r.sign_index, cls: "pl" }));
+    $("#savChartWrap").appendChild(renderChartSVG({
+      title: "SAV",
+      subtitle: `Total ${ak.sav_total}`,
+      lagna: d.lagna.sign_index,
+      items: natalItems,
+      cellNote: savNotes
+    }));
+  }
+
+  function buildShadbalaSVG(sh) {
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (t, a, txt) => {
+      const e = document.createElementNS(NS, t);
+      for (const k in a) e.setAttribute(k, a[k]);
+      if (txt !== undefined) e.textContent = txt;
+      return e;
+    };
+    const W = 760, H = 250, padL = 74, padR = 60, padT = 16, padB = 26;
+    const maxR = Math.max(10, ...SEVEN.map((p) => {
+      const r = sh.planets[p];
+      const posSum = SHAD_PARTS.reduce((s, k) => s + Math.max(0, r.breakdown_rupas[k.key]), 0);
+      return Math.max(posSum, r.rupas, r.required_rupas);
+    }));
+    const scale = (W - padL - padR) / maxR;
+    const rowH = (H - padT - padB) / SEVEN.length;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}` });
+
+    for (let tick = 0; tick <= Math.ceil(maxR); tick += 2) {
+      const x = padL + tick * scale;
+      svg.appendChild(el("line", { x1: x, y1: padT, x2: x, y2: H - padB, stroke: "#28324a" }));
+      svg.appendChild(el("text", { x, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "#8d97ad" }, String(tick)));
+    }
+
+    SEVEN.forEach((p, i) => {
+      const r = sh.planets[p];
+      const y = padT + i * rowH + 4;
+      const bh = rowH - 10;
+      svg.appendChild(el("text", { x: padL - 8, y: y + bh / 2 + 4, "text-anchor": "end", "font-size": 12, fill: "#e4e8f1" }, p));
+
+      let xCur = padL;
+      SHAD_PARTS.forEach((part) => {
+        const val = r.breakdown_rupas[part.key];
+        if (val > 0) {
+          const w = val * scale;
+          svg.appendChild(el("rect", { x: xCur, y, width: w, height: bh, fill: part.color, rx: 2 }));
+          xCur += w;
+        }
+      });
+
+      const reqX = padL + r.required_rupas * scale;
+      svg.appendChild(el("line", { x1: reqX, y1: y - 2, x2: reqX, y2: y + bh + 2, stroke: "#ffffff", "stroke-width": 2, "stroke-dasharray": "3 2" }));
+      svg.appendChild(el("text", { x: xCur + 6, y: y + bh / 2 + 4, "font-size": 11, fill: r.ratio >= 1 ? "#4cc38a" : "#e5646e" },
+        `${r.rupas.toFixed(2)} R`));
+    });
+    return svg;
+  }
+
+  /* ---------- TAB 5: YOGAS & GOCHARA (TRANSITS) ---------- */
+  function renderYogasTransits() {
+    const d = state.data;
+    const tr = d.transits;
+    const ss = tr.sade_sati;
+    const root = $("#tab-yogas");
+
+    const yogaCards = d.yogas.length
+      ? d.yogas.map((y) => `
+          <div class="card yoga cat-${y.category.replace(/\s+/g, "")}">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
+              <b>${esc(y.name)}</b>
+              <span class="badge">${esc(y.category)}</span>
+            </div>
+            <p style="margin:6px 0 0">${esc(y.description)}</p>
+            ${y.notes.length ? `<ul class="notes">${y.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+          </div>
+        `).join("")
+      : `<div class="card muted">No classical yogas from the tracked set were triggered.</div>`;
+
+    const ssBanner = ss.active
+      ? `<div class="alert"><b>Sade Sati Active:</b> ${esc(ss.phase)}</div>`
+      : `<div class="alert ok"><b>Sade Sati Not Active</b> (Transit Saturn is in house ${ss.saturn_from_moon} from natal Moon${ss.other_saturn ? ` — ${esc(ss.other_saturn)}` : ""}).</div>`;
+
+    const cycleRows = ss.cycles.map((c) => {
+      const phases = c.phases.map((ph) => `${ph.phase.split(" ")[0]}: ${ph.start.slice(0, 10)} → ${ph.end.slice(0, 10)}`).join("<br>");
+      return `<tr><td>${esc(c.start.slice(0, 10))}${c.truncated_start ? "*" : ""}</td>
+                  <td>${esc(c.end.slice(0, 10))}${c.truncated_end ? "*" : ""}</td>
+                  <td><small>${phases}</small></td></tr>`;
+    }).join("");
+
+    const trRows = tr.rows.map((r) => `<tr>
+      <td><b>${esc(r.planet)}</b>${r.retro && r.planet !== "Rahu" && r.planet !== "Ketu" ? " (R)" : ""}</td>
+      <td>${esc(r.sign)}</td>
+      <td class="num">${esc(r.dms)}</td>
+      <td><span class="${badgeClass(r.dignity)}">${esc(r.dignity)}</span></td>
+      <td class="num">${r.house_from_moon} ${r.favourable_from_moon ? '<span class="sav-hi">✓</span>' : '<span class="muted">·</span>'}</td>
+      <td class="num">${r.house_from_lagna}</td>
+      <td class="num">${r.sav}</td>
+      <td class="num">${r.bav == null ? "—" : r.bav}</td>
+    </tr>`).join("");
+
+    root.innerHTML = `
+      <div class="grid g2">
+        <div>
+          <h3>Classical Parashari Yogas (${d.yogas.length})</h3>
+          ${yogaCards}
+        </div>
+        <div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <h3 style="margin:0">Live Gochara Overlay</h3>
+              <div class="filter-row" style="margin:0">
+                <button data-ref="moon" class="${state.transitRef === "moon" ? "active" : ""}">From Natal Moon (${esc(tr.natal_moon_sign)})</button>
+                <button data-ref="lagna" class="${state.transitRef === "lagna" ? "active" : ""}">From Natal Lagna (${esc(tr.natal_lagna_sign)})</button>
+              </div>
+            </div>
+            <p class="muted" style="font-size:12px;margin:6px 0 10px">
+              Moment: ${esc(tr.moment)} · <span style="color:var(--natal)">White = Natal</span> · <span style="color:var(--transit)">Orange (T) = Transit</span>
+            </p>
+            <div class="chart-wrap" id="transitChart"></div>
+          </div>
+
+          <div class="card">
+            <h3>Sade Sati &amp; Saturn Transit Check</h3>
+            ${ssBanner}
+            <table style="margin-top:10px">
+              <thead><tr><th>Cycle Start</th><th>Cycle End</th><th>Phases</th></tr></thead>
+              <tbody>${cycleRows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Gochara Planetary Table <small>(✓ = classically favourable house from natal Moon)</small></h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>Transit Graha</th><th>Sign</th><th class="num">Degree</th><th>Dignity</th>
+              <th class="num">From Moon</th><th class="num">From Lagna</th>
+              <th class="num">Natal SAV</th><th class="num">Natal BAV</th>
+            </tr></thead>
+            <tbody>${trRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    root.querySelectorAll("button[data-ref]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.transitRef = btn.dataset.ref;
+        renderYogasTransits();
+      });
+    });
+
+    const refSign = state.transitRef === "moon"
+      ? d.planets.find(p => p.planet === "Moon").sign_index
+      : d.lagna.sign_index;
+    const overlayItems = [
+      ...d.planets.map((r) => ({ label: r.abbr, sign: r.sign_index, cls: "pl" })),
+      ...tr.rows.map((r) => ({ label: ABBR[r.planet] + "ᵀ", sign: r.sign_index, cls: "tr" }))
+    ];
+    $("#transitChart").appendChild(renderChartSVG({
+      title: "Gochara",
+      subtitle: state.transitRef === "moon" ? "Chandra Lagna" : "Janma Lagna",
+      lagna: refSign,
+      items: overlayItems
+    }));
+  }
+
+  /* ---------- EVENTS ---------- */
+  $("#tabs").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-tab]");
+    if (!btn) return;
+    state.activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.id === "tab-" + state.activeTab));
+  });
+
+  $("#chartStyle").addEventListener("change", (e) => {
+    state.chartStyle = e.target.value;
+    renderAll();
+  });
+
+  $("#houseSystem").addEventListener("change", (e) => {
+    state.houseSystem = e.target.value;
+    calculate();
+  });
+
+  $("#birthForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    calculate();
+  });
+
+  calculate();
+})();
+
+</script>
+</body>
+</html>
